@@ -7,6 +7,7 @@ import Plate, { Ground } from './Plate'
 import styles from './Shore.module.css'
 
 const elsewhere = [
+  { href: '/content', label: 'Tools from my videos' },
   { href: links.github, label: 'GitHub' },
   { href: links.linkedin, label: 'LinkedIn' },
   { href: links.resume, label: 'Résumé' },
