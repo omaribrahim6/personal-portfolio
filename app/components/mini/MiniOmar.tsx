@@ -34,7 +34,8 @@ const BUSY = `I have talked a lot today. Give me a minute, or write to the real 
 
 let nextId = 1
 
-export default function MiniOmar() {
+/** `away` keeps him out of the corner while something else needs it. */
+export default function MiniOmar({ away }: { away: boolean }) {
   const reduced = useMotionPreference()
   const [ready, setReady] = useState(false)
   const [flat, setFlat] = useState(false)
@@ -305,7 +306,7 @@ export default function MiniOmar() {
   const stop = () => request.current?.abort()
   const reset = () => { stop(); setMessages([]); field.current?.focus() }
 
-  const hidden = !present || (!open && (spot === 'shore' || crowded))
+  const hidden = !present || (!open && (spot === 'shore' || crowded || away))
   const still = (seat: string) => (
     // eslint-disable-next-line @next/next/no-img-element -- a small static stand-in, shown only when the canvas cannot be
     flat && <img className={seat} src={POSTER} alt="" />
@@ -314,7 +315,7 @@ export default function MiniOmar() {
   return (
     <>
       <div className={styles.dock} data-open={open} data-hidden={hidden} data-dawn={dawn}>
-        {bubble && !open && !hover && spot === 'dock' && (
+        {bubble && !hidden && !open && !hover && spot === 'dock' && (
           <button type="button" className={styles.bubble} onClick={talk} tabIndex={-1}>I’m the small Omar. Ask me anything about my work.</button>
         )}
         {/* Outside the quarter circle, so nothing clips it. */}

@@ -11,12 +11,12 @@ export const links = {
 
 export const chapters = [
   { id: 'home', label: 'Hello' },
-  { id: 'about', label: 'The story' },
-  { id: 'projects', label: 'Selected work' },
+  { id: 'about', label: 'Story' },
+  { id: 'projects', label: 'Work' },
   { id: 'awards', label: 'Wins' },
-  { id: 'skills', label: 'The toolkit' },
-  { id: 'interests', label: 'Off the clock' },
-  { id: 'contact', label: 'Say hello' },
+  { id: 'skills', label: 'Toolkit' },
+  { id: 'interests', label: 'Off hours' },
+  { id: 'contact', label: 'Contact' },
 ] as const
 
 /* ---------------------------------------------------------------- the story */

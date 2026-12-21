@@ -23,6 +23,7 @@ export default function World({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<string>('home')
   const [tone, setTone] = useState<'dark' | 'light'>('dark')
   const [progress, setProgress] = useState(0)
+  const [menu, setMenu] = useState(false)
 
   useEffect(() => {
     let frame = 0
@@ -92,9 +93,9 @@ export default function World({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <a className={styles.skip} href="#projects">Skip to selected work</a>
       <Sky />
-      <Nav active={active} tone={tone} progress={progress} />
+      <Nav active={active} tone={tone} progress={progress} open={menu} setOpen={setMenu} />
       <div className={styles.page}>{children}</div>
-      <MiniOmar />
+      <MiniOmar away={menu} />
       <Cursor />
     </MotionConfig>
   )

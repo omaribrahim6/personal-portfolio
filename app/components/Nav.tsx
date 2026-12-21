@@ -5,8 +5,6 @@ import { ArrowUpRight } from 'lucide-react'
 import { chapters, links } from '../content'
 import styles from './Nav.module.css'
 
-const short: Record<string, string> = { about: 'Story', projects: 'Work', awards: 'Wins', skills: 'Toolkit', interests: 'Off hours', contact: 'Contact' }
-
 // How far down the page you are, drawn as how full the moon is.
 function Phase({ progress }: { progress: number }) {
   const p = Math.min(.999, Math.max(.02, progress))
@@ -19,8 +17,14 @@ function Phase({ progress }: { progress: number }) {
   )
 }
 
-export default function Nav({ active, tone, progress }: { active: string; tone: 'dark' | 'light'; progress: number }) {
-  const [open, setOpen] = useState(false)
+export default function Nav({ active, tone, progress, open, setOpen }: {
+  active: string
+  tone: 'dark' | 'light'
+  progress: number
+  /** Whether the menu on small screens is open. */
+  open: boolean
+  setOpen: (open: boolean) => void
+}) {
   const [hidden, setHidden] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -51,7 +55,7 @@ export default function Nav({ active, tone, progress }: { active: string; tone: 
       document.body.style.overflow = previous
       window.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, setOpen])
 
   return (
     <>
@@ -63,7 +67,7 @@ export default function Nav({ active, tone, progress }: { active: string; tone: 
         <nav className={styles.links} aria-label="Chapters">
           {chapters.slice(1).map(chapter => (
             <a key={chapter.id} href={`#${chapter.id}`} className="label" aria-current={active === chapter.id ? 'location' : undefined}>
-              {short[chapter.id]}
+              {chapter.label}
             </a>
           ))}
           <a className="label" href={links.resume} target="_blank" rel="noopener noreferrer">Résumé <ArrowUpRight size={11} /></a>
