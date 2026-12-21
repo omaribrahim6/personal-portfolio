@@ -6,7 +6,7 @@ import { world } from '../scroll'
 import { bank, shapeOf, thunderhead } from './clouds'
 import type { ShapeReply, ShapeRequest } from './shape.worker'
 import { skyAt, skyGradient } from './keys'
-import { fragment, vertex } from './shader'
+import { fragment, NOISE, vertex } from './shader'
 import styles from './Sky.module.css'
 
 const LIGHT_A = normalize([.72, -.42, .5])
@@ -25,6 +25,14 @@ const METEOR = 950
 
 function normalize(v: number[]) { const l = Math.hypot(...v); return v.map(n => n / l) }
 function rgb(color: string) { const n = parseInt(color.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255] }
+
+/** The random values the shader makes all its noise from. Seeded, so the sky is the same on every visit. */
+function noise() {
+  const data = new Uint8Array(NOISE * NOISE * 4)
+  let seed = 7
+  for (let i = 0; i < data.length; i++) { seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 374761393 | 0; data[i] = seed >>> 24 }
+  return data
+}
 
 function link(gl: WebGLRenderingContext) {
   const program = gl.createProgram()!
@@ -139,6 +147,12 @@ export default function Sky() {
           gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE)
           gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE)
         }
+
+        gl!.activeTexture(gl!.TEXTURE2)
+        gl!.bindTexture(gl!.TEXTURE_2D, gl!.createTexture())
+        gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, NOISE, NOISE, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, noise())
+        gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR)
+        gl!.uniform1i(at('uNoise'), 2)
 
         for (const [name, color] of Object.entries(THUNDERHEAD)) gl!.uniform3fv(at(name), rgb(color))
         gl!.uniform3fv(at('uLightA'), LIGHT_A)

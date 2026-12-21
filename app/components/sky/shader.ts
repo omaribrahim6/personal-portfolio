@@ -1,3 +1,6 @@
+/** How many random values the noise image is across before it repeats. */
+export const NOISE = 256
+
 export const vertex = `
 attribute vec2 aPosition;
 void main() { gl_Position = vec4(aPosition, 0., 1.); }
@@ -31,6 +34,8 @@ uniform vec3 uOrbCol;
 uniform float uHalo;
 uniform sampler2D uShapeA;
 uniform sampler2D uShapeB;
+uniform sampler2D uNoise;
+const float NOISE = ${NOISE}.;
 uniform vec4 uBoxA;
 uniform vec4 uBoxB;
 uniform vec4 uA;
@@ -62,29 +67,33 @@ float hash(vec2 p) {
   return fract(p.x * p.y);
 }
 
-float vnoise(vec2 p) {
+// Two unrelated sheets of smooth noise in one lookup. The random values wait in a small tiling image, and the
+// texture unit does the blending between them.
+vec2 vnoise2(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y);
+  return texture2D(uNoise, (i + f * f * (3. - 2. * f) + .5) / NOISE).rg;
 }
+float vnoise(vec2 p) { return vnoise2(p).x; }
 
 // Octaves turned against each other, so the noise never shows the grid it is made on.
 const mat2 TURN = mat2(.8, .6, -.6, .8);
-float fbm(vec2 p) {
-  float sum = 0., weight = .54;
+vec2 fbm2(vec2 p) {
+  vec2 sum = vec2(0.);
+  float weight = .54;
   for (int i = 0; i < 3; i++) {
-    sum += weight * vnoise(p);
+    sum += weight * vnoise2(p);
     p = TURN * p * 2.07 + 11.3;
     weight *= .5;
   }
   return sum;
 }
+float fbm(vec2 p) { return fbm2(p).x; }
 
 vec3 shade(vec4 shape, vec2 p, vec2 q, vec3 lit, vec3 shadow, vec3 deep, vec3 top, vec3 light, float speck) {
   vec3 n = vec3(shape.rg * 2. - 1., 0.);
   n.z = sqrt(max(1. - dot(n.xy, n.xy), 0.));
   // Small-scale cauliflower: nudge the normal with noise so no surface is perfectly smooth.
-  vec3 m = normalize(n + vec3(fbm(TURN * q * 12.) - .47, fbm(TURN * q * 12. + 31.) - .47, 0.) * .84);
+  vec3 m = normalize(n + vec3(fbm2(TURN * q * 12.) - .47, 0.) * .84);
   float facing = dot(m, light);
   float k = smoothstep(-.3, .68, facing);
   vec3 c = mix(shadow, lit, k);
@@ -107,9 +116,11 @@ vec3 shade(vec4 shape, vec2 p, vec2 q, vec3 lit, vec3 shadow, vec3 deep, vec3 to
 
 // Clouds never hold still: the lookup drifts a little, so the whole mass slowly boils.
 vec4 shapeAt(sampler2D shape, vec4 box, vec2 q, float t) {
-  q += .05 * vec2(vnoise(q * 3.2 + vec2(t, 0.)) - .5, vnoise(q * 3.2 + vec2(9., t * .8)) - .5);
+  vec2 off = abs(q - box.xy - box.zw * .5) - box.zw * .5;
+  if (max(off.x, off.y) > .06) return vec4(.5, .5, 0., 0.);
+  q += .05 * (vnoise2(q * 3.2 + vec2(t, t * .4)) - .5);
   // Smaller curls along every edge, so a lobe is a billow and not a ball.
-  q += .034 * vec2(fbm(TURN * q * 8. + vec2(t * 1.6, 3.)) - .47, fbm(TURN * q * 8. + vec2(17., -t * 1.4)) - .47);
+  q += .034 * (fbm2(TURN * q * 8. + vec2(t * 1.6, 3. - t * .7)) - .47);
   vec2 st = (q - box.xy) / box.zw;
   if (st.x < 0. || st.x > 1. || st.y < 0. || st.y > 1.) return vec4(.5, .5, 0., 0.);
   return texture2D(shape, st);
