@@ -17,6 +17,12 @@ const BLOOM = 2600
 /** Width, in texels, of the image each cloud's shape is kept in. While the thunderhead is growing it is drawn at half that. */
 const SHAPE = 1152
 
+/** Lightning, as a curve over milliseconds: a first flicker, then the real one, dying away slowly. */
+const bolt = (ms: number) => ms < 0 ? 0 : Math.min(1, .55 * Math.exp(-ms / 70) + (ms > 170 ? Math.exp(-(ms - 170) / 260) : 0))
+/** The shortest time between two strikes, so that clicking quickly never turns into strobing. */
+const REST = 1100
+const METEOR = 950
+
 function normalize(v: number[]) { const l = Math.hypot(...v); return v.map(n => n / l) }
 function rgb(color: string) { const n = parseInt(color.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255] }
 
@@ -78,6 +84,10 @@ export default function Sky() {
       // grown: the full-size thunderhead has been asked for. settled: it has arrived. banked: the bank has been asked for.
       let grown = false, settled = false, banked = false
       const pointer = [0, 0]
+      // The light at the pointer: where it is (it trails a little) and how much of it there is.
+      const lamp = [0, 0, 0]
+      const strike = { at: -1e4, next: 0, x: 0, y: 0 }
+      const meteor = { at: -1e4, next: 0, x: 0, y: 0, dx: 0, dy: 0 }
       let at: ReturnType<typeof link>
 
       /** Hand a cloud's shape to the shader as a texture. */
@@ -180,8 +190,36 @@ export default function Sky() {
 
         // With motion reduced the sky is a still: redraw only when the scroll position, the size or a shape changes.
         if (reduced && !moving && !dirty) return
-        // Twinkling and slow boiling do not need sixty frames a second. Scrolling and the opening do.
-        if (settled && !moving && !dirty && now - painted < 30) return
+
+        // Weather. A strike every so often while the thunderhead is up, a falling star while there are stars.
+        const aspect = width / height
+        if (!reduced) {
+          if (!strike.next) strike.next = now + BLOOM + 900
+          if (!meteor.next) meteor.next = now + BLOOM + 3200
+          if (now > strike.next && s.a[3] > .5 && s.a[0] < 1.1) {
+            hit(now, (s.a[0] - .5) * aspect + (Math.random() - .5) * s.a[2] * 1.1, s.a[1] + (.25 + Math.random() * .6) * s.a[2])
+          }
+          if (now > meteor.next && s.stars > .6) {
+            const angle = Math.PI * (1.12 + Math.random() * .12)
+            Object.assign(meteor, { at: now, next: now + 5200 + Math.random() * 6500, x: (Math.random() * .8 - .1) * aspect, y: .82 + Math.random() * .16, dx: Math.cos(angle), dy: Math.sin(angle) })
+          }
+        }
+        world.flash = reduced ? 0 : bolt(now - strike.at)
+        const fall = (now - meteor.at) / METEOR
+        const falling = !reduced && fall < 1
+        const near = world.lamp && !reduced ? 1 : 0
+        if (world.lamp) {
+          const x = (world.lamp[0] / el!.clientWidth - .5) * aspect, y = 1 - world.lamp[1] / el!.clientHeight
+          const ease = lamp[2] < .01 ? 1 : Math.min(1, dt * 14)
+          lamp[0] += (x - lamp[0]) * ease
+          lamp[1] += (y - lamp[1]) * ease
+        }
+        lamp[2] += (near - lamp[2]) * Math.min(1, dt * 4)
+        const lively = world.flash > .01 || falling || now - moved < 400
+
+        // Twinkling and slow boiling do not need sixty frames a second. Scrolling, lightning, the light
+        // at the pointer and the opening do.
+        if (settled && !moving && !dirty && !lively && now - painted < 30) return
         painted = now
         dirty = false
 
@@ -204,6 +242,17 @@ export default function Sky() {
         gl!.uniform3fv(at('uBShade'), s.bShade)
         gl!.uniform3fv(at('uBDeep'), s.bDeep)
         gl!.uniform3fv(at('uBTop'), s.bTop)
+        gl!.uniform3fv(at('uHaloCol'), s.haloCol)
+        gl!.uniform1f(at('uMilky'), s.milky)
+        gl!.uniform1f(at('uCirrus'), s.cirrus)
+        gl!.uniform3fv(at('uCirrusCol'), s.cirrusCol)
+        gl!.uniform1f(at('uRays'), s.rays)
+        gl!.uniform1f(at('uSun'), s.sun)
+        gl!.uniform3fv(at('uLamp'), lamp)
+        gl!.uniform3f(at('uFlash'), strike.x, strike.y, world.flash)
+        const travel = fall * .62
+        gl!.uniform4f(at('uMeteor'), meteor.x + meteor.dx * travel, meteor.y + meteor.dy * travel, -meteor.dx * .2, -meteor.dy * .2)
+        gl!.uniform1f(at('uMeteorAmount'), falling ? Math.sin(Math.PI * Math.min(1, fall * 1.05)) * s.stars : 0)
         gl!.drawArrays(gl!.TRIANGLES, 0, 3)
 
         if (!el!.dataset.ready) el!.dataset.ready = 'true'
@@ -231,8 +280,28 @@ export default function Sky() {
         }
       }
 
+      let moved = -1e4
+      function hit(now: number, x: number, y: number) {
+        if (now - strike.at < REST) return
+        Object.assign(strike, { at: now, next: now + 6500 + Math.random() * 7500, x, y })
+      }
+      // Touch the thunderhead and it answers from where you touched it.
+      function onPress(event: PointerEvent) {
+        if (still.current || lost || !world.skyVisible) return
+        if ((event.target as Element | null)?.closest?.('a, button, input, textarea, dialog')) return
+        const aspect = width / height
+        const s = skyAt(chapter, aspect)
+        const x = (event.clientX / el!.clientWidth - .5) * aspect, y = 1 - event.clientY / el!.clientHeight
+        const q = [(x - (s.a[0] - .5) * aspect) / s.a[2], (y - s.a[1]) / s.a[2]]
+        const [bx, by, bw, bh] = thunderhead.box
+        if (s.a[3] > .5 && q[0] > bx && q[0] < bx + bw && q[1] > Math.max(by, 0) && q[1] < by + bh) hit(performance.now(), x, y)
+      }
+      const onAway = () => { world.lamp = null }
+
       function onPointer(event: PointerEvent) {
         if (event.pointerType === 'touch') return
+        moved = performance.now()
+        world.lamp = [event.clientX, event.clientY]
         world.pointer = [event.clientX / window.innerWidth * 2 - 1, event.clientY / window.innerHeight * 2 - 1]
       }
       function onLost(event: Event) { event.preventDefault(); lost = true; delete el!.dataset.ready }
@@ -243,6 +312,8 @@ export default function Sky() {
       const observer = new ResizeObserver(resize)
       observer.observe(el)
       window.addEventListener('pointermove', onPointer, { passive: true })
+      window.addEventListener('pointerdown', onPress, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onAway)
       window.addEventListener('scroll', redraw, { passive: true })
       el.addEventListener('webglcontextlost', onLost)
       el.addEventListener('webglcontextrestored', boot)
@@ -253,6 +324,8 @@ export default function Sky() {
         worker?.terminate()
         observer.disconnect()
         window.removeEventListener('pointermove', onPointer)
+        window.removeEventListener('pointerdown', onPress)
+        document.documentElement.removeEventListener('pointerleave', onAway)
         window.removeEventListener('scroll', redraw)
         el.removeEventListener('webglcontextlost', onLost)
         el.removeEventListener('webglcontextrestored', boot)
