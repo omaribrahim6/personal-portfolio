@@ -148,7 +148,7 @@
   --c: var(--color-coral);
   position: relative;
   width: min(34rem, 88%);
-  padding: clamp(1.5rem, 3vw, 2.2rem) clamp(1.5rem, 3vw, 2.2rem) 6.5rem;
+  padding: clamp(1.5rem, 3vw, 2.2rem) clamp(1.5rem, 3vw, 2.2rem) 8.2rem;
   overflow: hidden;
   border: 1px solid rgba(242, 236, 219, .1);
   border-radius: 1.2rem;
@@ -156,12 +156,8 @@
   list-style: none;
 }
 /* Every card is a small night of its own, with dunes at its foot in the colour of its kind. The one being read is lit. */
-.land { position: absolute; inset: auto 0 0; width: 100%; height: 5.4rem; }
-.land path { transition: fill .6s ease; }
-.land path:nth-child(1) { fill: color-mix(in oklab, var(--c) 34%, #3b2458); }
-.land path:nth-child(2) { fill: #281843; }
-.land path:nth-child(3) { fill: #1a1231; }
-.entry[data-active='true'] .land path:nth-child(1) { fill: color-mix(in oklab, var(--c) 88%, #a8466f); }
+.land { position: absolute; inset: auto 0 0; width: 100%; height: 7.4rem; filter: saturate(.62) brightness(.62); transition: filter .6s ease; }
+.entry[data-active='true'] .land { filter: none; }
 .entry[data-category='volunteer'] { --c: var(--color-gold); }
 .entry[data-category='education'] { --c: var(--color-peri); }
 

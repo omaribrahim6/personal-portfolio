@@ -25,24 +25,6 @@
   padding-bottom: clamp(1.5rem, 5svh, 4rem);
 }
 
-.mark {
-  display: flex;
-  gap: 1.4em;
-  align-items: center;
-  margin-bottom: 1.3rem;
-  opacity: .82;
-}
-.mark span + span::before {
-  content: '';
-  display: inline-block;
-  width: 2.6em;
-  height: 1px;
-  margin-right: 1.4em;
-  vertical-align: middle;
-  background: currentColor;
-  opacity: .6;
-}
-
 .heading h2 {
   max-width: 12ch;
   font-family: var(--font-display);
@@ -139,9 +121,7 @@
 /* ------------------------------------------------------------------ terrain */
 
 .terrain {
-  --figure: clamp(24px, 5.2svh, 46px);
-  --cast: 172deg;
-  --rim: rgba(255, 150, 130, .7);
+  --figure: clamp(30px, 6.6svh, 60px);
   position: relative;
   flex: none;
   height: clamp(250px, 46svh, 540px);
@@ -175,44 +155,14 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--figure) * .435);
-  height: var(--figure);
-  color: #080920;
+  width: calc(var(--figure) * 4.2);
+  height: calc(var(--figure) * 2.15);
+  pointer-events: none;
   opacity: 0;
   transition: opacity .8s ease .5s;
   will-change: transform;
 }
 .wanderer[data-placed] { opacity: 1; }
-
-.wanderer svg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: currentColor;
-  filter: drop-shadow(.8px 0 0 var(--rim));
-}
-
-.shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: calc(var(--figure) * 2.1);
-  height: calc(var(--figure) * .1);
-  border-radius: 50%;
-  background: linear-gradient(90deg, rgba(6, 6, 28, .6), rgba(6, 6, 28, 0));
-  transform-origin: 0 50%;
-  transform: rotate(var(--cast));
-}
-
-.legA, .legB {
-  transform-box: view-box;
-  transform-origin: 10px 28px;
-  transition: transform .16s ease;
-}
-.wanderer[data-step='1'] .legA { transform: rotate(8deg); }
-.wanderer[data-step='1'] .legB { transform: rotate(-8deg); }
 
 /* On the beach the small silhouette gives way to the 3D Omar, standing where it stood, facing you. */
 .stand {
@@ -225,15 +175,6 @@
   transform: translate(-50%, -93%);
 }
 .terrain[data-mini] .wanderer { opacity: 0; transition: opacity .4s ease; }
-
-/* Where the light is, plate by plate. */
-.terrain[data-scene='ridge'] { --cast: 158deg; --rim: rgba(255, 140, 150, .8); }
-.terrain[data-scene='dunes'] { --cast: 22deg; --rim: rgba(255, 190, 160, .55); }
-.terrain[data-scene='arch'] { --cast: 112deg; --rim: rgba(220, 222, 255, .5); }
-.terrain[data-scene='summit'] { --cast: 168deg; --rim: rgba(190, 198, 255, .5); }
-.terrain[data-scene='field'] { --cast: 14deg; --rim: rgba(210, 214, 255, .5); }
-.terrain[data-scene='islands'] { --cast: 162deg; --rim: rgba(255, 200, 170, .65); }
-.terrain[data-scene='shore'] { --cast: 140deg; --rim: rgba(255, 230, 200, .7); }
 
 /* A landscape tall enough to stand behind the title. */
 .plate[data-tall='true'] .terrain {

@@ -72,19 +72,17 @@
 .row[data-mode='named'] .mark { bottom: 32%; width: 5.4rem; height: 7.9rem; margin-left: -2.7rem; }
 .mark * { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .4s ease, fill .4s ease, stroke .4s ease; }
 
-.pole, .base { stroke: #0d0b30; stroke-width: 1.4; stroke-linecap: round; fill: none; }
-.base { opacity: 0; }
-.flag { fill: #e3432c; transform: translateY(18px); }
-.row:hover .flag, .row:focus-within .flag, .row[data-lit='true'] .flag { fill: #ff6a45; transform: none; }
+.pigments { position: absolute; width: 0; height: 0; }
+.cast { fill: rgba(8, 8, 44, .38); }
+.flag { transform: translateY(19px); filter: brightness(.8); }
+.row:hover .flag, .row:focus-within .flag, .row[data-lit='true'] .flag { transform: none; filter: none; }
 
-.stone { fill: #10114a; transform-box: fill-box; transform-origin: center; }
+.stone { transform-box: fill-box; transform-origin: center; }
 /* Three stones wait; the fourth is set on top. */
-.stone[data-stone='3'] { fill: var(--color-coral); transform: translateY(-14px); opacity: 0; }
-.row:hover .stone, .row:focus-within .stone, .row[data-lit='true'] .stone { fill: #1c1f78; }
-.row:hover .stone[data-stone='3'], .row:focus-within .stone[data-stone='3'], .row[data-lit='true'] .stone[data-stone='3'] { fill: var(--color-coral); transform: none; opacity: 1; }
+.stone[data-stone='3'] { transform: translateY(-14px); opacity: 0; }
+.row:hover .stone[data-stone='3'], .row:focus-within .stone[data-stone='3'], .row[data-lit='true'] .stone[data-stone='3'] { transform: none; opacity: 1; }
 
 .halo { fill: none; stroke: rgba(246, 180, 85, .0); stroke-width: 1; transform-box: fill-box; transform-origin: center; transform: scale(.7); }
-.disc { fill: var(--color-gold); }
 .bite { fill: #1d1b54; }
 .row:hover .bite, .row:focus-within .bite, .row[data-lit='true'] .bite { transform: translate(14px, -10px); opacity: 0; }
 .row:hover .halo, .row:focus-within .halo, .row[data-lit='true'] .halo { stroke: rgba(246, 180, 85, .5); transform: none; }

@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { roleFilters, roles, type Category, type Role } from '../content'
+import Painting from './Painting'
 import Plate, { Ground } from './Plate'
 import Rail from './Rail'
 import { blend, rng } from './paint/core'
@@ -38,6 +39,9 @@ function through(points: [number, number][]) {
 
 /** The whole sheet of land a dune rises out of. It runs past both ends of the plot, under the names and off the window. */
 const land = (crest: string, base: number, floor: number) => `M${-VW} ${base}L${crest.slice(1)}L${VW * 2} ${crest.split(' ').at(-1)}V${floor + 4}H${-VW}Z`
+
+/** The order the painted dunes at the foot of a card come in. */
+const KINDS: Category[] = ['experience', 'volunteer', 'education']
 
 export default function Story() {
   const [filter, setFilter] = useState<Category | 'all'>('all')
@@ -118,7 +122,7 @@ export default function Story() {
 
   return (
     <section id="about" aria-labelledby="about-title">
-      <Plate index={1} scene="dunes" after="ridge" tone="dark" numeral="II" place="the dunes" kicker="where the time went" title="The story so far" titleId="about-title">
+      <Plate index={1} scene="dunes" after="ridge" tone="dark" kicker="where the time went" title="The story so far" titleId="about-title">
         School, work, and the things I volunteer for.
       </Plate>
 
@@ -216,9 +220,7 @@ export default function Story() {
                       </li>
                     ))}
                   </ul>
-                  <svg className={styles.land} viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 74C90 68 150 22 226 16c26 14 60 52 174 58v16H0Z" /><path d="M226 16c26 14 60 52 174 58v16H262c12-24-22-40-36-74Z" /><path d="M0 84c70-22 120-30 176-30 40 8 90 30 224 34v2H0Z" />
-                  </svg>
+                  <Painting scene="drift" variant={roles.indexOf(role) * 3 + KINDS.indexOf(role.category)} className={styles.land} />
                 </motion.li>
               ))}
             </Rail>

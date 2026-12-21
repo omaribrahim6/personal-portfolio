@@ -16,7 +16,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v))
 
 /**
  * Everything that depends on where the page is scrolled to is worked out here, once per frame:
- * which sky to paint, where the figure is standing, what the header is sitting on, and which chapter is open.
+ * which sky to paint, what the header is sitting on, and which chapter is open.
  */
 export default function World({ children }: { children: ReactNode }) {
   const reduced = useMotionPreference()
@@ -47,21 +47,6 @@ export default function World({ children }: { children: ReactNode }) {
       })
       world.chapter = chapter
       world.skyVisible = visible
-
-      // The figure: a few steps along the ground for every plate that scrolls past.
-      for (const terrain of terrains) {
-        const box = terrain.getBoundingClientRect()
-        if (box.bottom < -40 || box.top > vh + 40) continue
-        const scene = scenes[terrain.dataset.terrain as SceneName]
-        const figure = terrain.querySelector<HTMLElement>('[data-wanderer]')
-        if (!scene.ground || !scene.walk || !figure) continue
-        const along = reduced ? .5 : clamp((vh - box.top) / (vh + box.height))
-        const t = scene.walk[0] + (scene.walk[1] - scene.walk[0]) * along
-        const x = t * box.width
-        figure.style.transform = `translate3d(${x.toFixed(1)}px, ${(scene.ground(t, box.width, box.height) * box.height).toFixed(1)}px, 0) translate(-50%, -97%)`
-        figure.dataset.step = String(Math.floor(x / 7) % 2)
-        figure.dataset.placed = 'true'
-      }
 
       // The header: light or dark, depending on what is behind it right now.
       let under: 'dark' | 'light' = 'dark'

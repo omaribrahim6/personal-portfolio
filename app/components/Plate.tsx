@@ -15,7 +15,7 @@ export function Terrain({ scene, className = '' }: { scene: PlateScene; classNam
       {layers.map(({ depth, bob }, index) => (
         <div key={index} className={styles.sheet} data-depth={depth} data-bob={bob}>
           <Painting scene={scene} layer={index} className={styles.painting} />
-          {index === figure && <Wanderer />}
+          {index === figure && <Wanderer scene={scene} />}
         </div>
       ))}
       <Life scene={scene} />
@@ -38,14 +38,12 @@ export function Ground({ scene, tone = 'dark', className = '', children }: { sce
  * The opening of a chapter. The ground of the previous chapter thins out into mist, the sky shows
  * through behind the title, and the next landscape rises underneath it.
  */
-export default function Plate({ index, scene, after, tone, numeral, place, kicker, title, titleId, href, tall, children }: {
+export default function Plate({ index, scene, after, tone, kicker, title, titleId, href, tall, children }: {
   index: number
   scene: PlateScene
   /** The plate above this one, whose ground dissolves into this sky. */
   after: PlateScene
   tone: 'dark' | 'light'
-  numeral: string
-  place: string
   kicker: string
   title: string
   titleId: string
@@ -59,7 +57,6 @@ export default function Plate({ index, scene, after, tone, numeral, place, kicke
     <header className={styles.plate} data-plate={index} data-tone={tone} data-tall={tall} style={{ '--ground': GROUND[scene] } as CSSProperties}>
       <Painting dissolveOf={GROUND[after]} morning={tone === 'light'} className={styles.dissolve} />
       <div className={`measure ${styles.heading}`}>
-        <p className={`label ${styles.mark}`}><span>Plate {numeral}</span><span>{place}</span></p>
         <h2 id={titleId}>{href ? <a href={href}>{title}</a> : title}</h2>
         <p className={styles.kicker}>{kicker}</p>
         {children && <p className={styles.note}>{children}</p>}
