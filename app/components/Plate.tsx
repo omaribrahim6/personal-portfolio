@@ -1,17 +1,24 @@
 import type { CSSProperties, ReactNode } from 'react'
+import Life from './Life'
 import Painting from './Painting'
 import Wanderer from './Wanderer'
-import { GROUND, type SceneName } from './paint/scenes'
+import { GROUND, scenes } from './paint/scenes'
 import styles from './Plate.module.css'
 
 type PlateScene = keyof typeof GROUND
 
-/** The painted strip of land at the foot of a sky: the terrain, and the figure walking on it. */
+/** The painted strip of land at the foot of a sky: the terrain in sheets, the figure walking on one of them, and whatever is alive there. */
 export function Terrain({ scene, className = '' }: { scene: PlateScene; className?: string }) {
+  const { layers, figure = layers.length - 1 } = scenes[scene]
   return (
     <div className={`${styles.terrain} ${className}`} data-terrain={scene} data-scene={scene}>
-      <Painting scene={scene as SceneName} className={styles.painting} />
-      <Wanderer />
+      {layers.map(({ depth, bob }, index) => (
+        <div key={index} className={styles.sheet} data-depth={depth} data-bob={bob}>
+          <Painting scene={scene} layer={index} className={styles.painting} />
+          {index === figure && <Wanderer />}
+        </div>
+      ))}
+      <Life scene={scene} />
       {/* Where the 3D Omar stands once the walk is over. Filled in by MiniOmar; empty everywhere else. */}
       {scene === 'shore' && <span className={styles.stand} data-stand />}
     </div>
@@ -50,7 +57,7 @@ export default function Plate({ index, scene, after, tone, numeral, place, kicke
 }) {
   return (
     <header className={styles.plate} data-plate={index} data-tone={tone} data-tall={tall} style={{ '--ground': GROUND[scene] } as CSSProperties}>
-      <Painting dissolveOf={GROUND[after]} className={styles.dissolve} />
+      <Painting dissolveOf={GROUND[after]} morning={tone === 'light'} className={styles.dissolve} />
       <div className={`measure ${styles.heading}`}>
         <p className={`label ${styles.mark}`}><span>Plate {numeral}</span><span>{place}</span></p>
         <h2 id={titleId}>{href ? <a href={href}>{title}</a> : title}</h2>

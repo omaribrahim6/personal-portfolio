@@ -4,8 +4,18 @@ import {
   type Ctx, type Fn, type Foliage, type Vec,
 } from './core'
 
+type Paint = (ctx: Ctx, W: number, H: number, variant: number) => void
+/**
+ * One sheet of a painting. `depth` is how far behind the front sheet it stands: as the plate scrolls past, a sheet
+ * lags by that fraction of the window's height, so far things sink slowly behind near ones. `bob` makes a sheet
+ * float, in pixels.
+ */
+export type Layer = { depth: number; bob?: number; paint: Paint }
+
 export type Scene = {
-  paint: (ctx: Ctx, W: number, H: number) => void
+  /** Back to front. The figure walks on the sheet marked by `figure` (the front one, unless it says otherwise). */
+  layers: Layer[]
+  figure?: number
   /** Height of the ground the figure walks on, as a fraction of H, for x as a fraction of W. */
   ground?: (t: number, W: number, H: number) => number
   /** Where the figure starts and ends while the plate scrolls past. */
@@ -29,10 +39,10 @@ const ridgeFront = (t: number) => .88 - .22 * bump((t - 1.02) / .3) - .06 * bump
 const ridge: Scene = {
   walk: [.575, .665],
   ground: t => ridgeMid(t),
-  paint(ctx, W, H) {
+  figure: 1,
+  layers: [{ depth: .11, paint(ctx, W, H) {
     const s = H / 400
     const n = noise1(21)
-    const glow: Vec = [.78, -.62]
 
     // The far valley: hills still holding the last of the light, and a river catching it.
     const far: Fn = x => H * (.56 + .05 * n(x / W * 7) - .09 * bump((x / W - .87) / .16))
@@ -50,6 +60,10 @@ const ridge: Scene = {
     const range: Fn = x => H * (.62 + .05 * n(x / W * 6 + 3) - .1 * bump((x / W - .18) / .14) + .2 * smooth(.6, 1, x / W))
     hill(ctx, W, H, range, { top: '#6a4dc0', bottom: '#2b2787', depth: H * .22, rim: '#ff8fa8', rimSide: 1, rimStrength: .8, light: '#a58cf0', dark: '#1d1a6a', seed: 5 })
 
+    grain(ctx, W, H, 11)
+  } }, { depth: .035, paint(ctx, W, H) {
+    const s = H / 400
+    const glow: Vec = [.78, -.62]
     // The ridge the figure stands on, directly under the thunderhead.
     const mid: Fn = x => H * ridgeMid(x / W)
     hill(ctx, W, H, mid, {
@@ -59,6 +73,10 @@ const ridge: Scene = {
     tree(ctx, W * .41, mid(W * .41) + 8 * s, 30 * s, OAK, glow, 32)
     tree(ctx, W * .76, mid(W * .76) + 6 * s, 22 * s, OAK, glow, 33)
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
+    const s = H / 400
+    const glow: Vec = [.78, -.62]
     const front: Fn = x => H * ridgeFront(x / W)
     hill(ctx, W, H, front, {
       top: '#302c9c', bottom: '#15144c', depth: H * .3, rim: '#f06f9f', rimSide: 1, rimStrength: .75,
@@ -70,7 +88,7 @@ const ridge: Scene = {
     tree(ctx, W * .8, front(W * .8) + 6 * s, 28 * s, OAK, glow, 35)
     tree(ctx, W * .94, front(W * .94) + 12 * s, 74 * s, OAK, glow, 36)
     grain(ctx, W, H, 1)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- II · the dunes */
@@ -141,17 +159,22 @@ const foreDune = (t: number) => .93 - .2 * bump((t - .14) / .26) - .1 * bump((t 
 const dunes: Scene = {
   walk: [.43, .5],
   ground: (t, W, H) => sand(t) + .035 - .02 * narrow(W, H),
-  paint(ctx, W, H) {
-    const s = H / 400
-    const k = narrow(W, H)
+  figure: 2,
+  layers: [{ depth: .13, paint(ctx, W, H) {
     const far = { lit: ['#e0677c', '#a8466f'] as [string, string], shadow: ['#3d2b66', '#2a1c4c'] as [string, string], crest: '#ffb39c' }
-    const near = { lit: ['#f38469', '#cf4d58'] as [string, string], shadow: ['#3a2150', '#1f1538'] as [string, string], crest: '#ffc0a6' }
 
     dune(ctx, H, { peak: [W * .87, H * .2], left: [W * .56, H * .7], right: [W * 1.2, H * .7], foot: [W * .99, H * .72], ...far }, 1)
     dune(ctx, H, { peak: [W * .1, H * .24], left: [W * -.3, H * .7], right: [W * .44, H * .7], foot: [W * .22, H * .72], ...far }, 2)
+    grain(ctx, W, H, 11)
+  } }, { depth: .075, paint(ctx, W, H) {
+    const near = { lit: ['#f38469', '#cf4d58'] as [string, string], shadow: ['#3a2150', '#1f1538'] as [string, string], crest: '#ffc0a6' }
     dune(ctx, H, { peak: [W * .5, H * .1], left: [W * .12, H * .72], right: [W * .92, H * .72], foot: [W * .63, H * .74], ...near }, 3)
     dune(ctx, H, { peak: [W * .22, H * .34], left: [W * -.16, H * .74], right: [W * .54, H * .74], foot: [W * .3, H * .76], ...near }, 4)
 
+    grain(ctx, W, H, 11)
+  } }, { depth: .03, paint(ctx, W, H) {
+    const s = H / 400
+    const k = narrow(W, H)
     // Lit sand around the water.
     const flat: Fn = x => H * sand(x / W)
     hill(ctx, W, H, flat, { top: '#ee7b66', bottom: '#c8485a', depth: H * .34, light: '#ffb49c', dark: '#9c3450', seed: 6, density: 1.2 })
@@ -206,6 +229,8 @@ const dunes: Scene = {
     }
     for (const [x, h, lean, seed] of palms) palm(ctx, x, cy + ry * .7, h, lean, seed)
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
     // The near dune, all shadow, that the story is written on.
     const fore: Fn = x => H * foreDune(x / W)
     hill(ctx, W, H, fore, {
@@ -213,7 +238,7 @@ const dunes: Scene = {
       rows: '#6a3f6e', rowCount: 12, rowAlpha: .28, light: '#55345f', dark: '#120c24', seed: 9,
     })
     grain(ctx, W, H, 2)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- III · the arch */
@@ -285,10 +310,9 @@ const arch: Scene = {
   walk: [.6, .68],
   ground: () => .87,
   tone: at => at < .5 ? 'light' : 'dark',
-  paint(ctx, W, H) {
-    const s = H / 400
+  figure: 1,
+  layers: [{ depth: .06, paint(ctx, W, H) {
     const horizon = H * .5
-    const base = H * .87
 
     // The sea, from a dead-straight horizon to the beach, and the pale ground in front of it.
     const sea = ctx.createLinearGradient(0, horizon, 0, H * .82)
@@ -300,6 +324,10 @@ const arch: Scene = {
     ctx.fillStyle = 'rgba(232,232,255,.6)'
     ctx.fillRect(0, horizon, W, 1.2)
     waves(ctx, 0, W, horizon, H * .79, '#e4e4ff', 71, 20)
+    grain(ctx, W, H, 11)
+  } }, { depth: .025, paint(ctx, W, H) {
+    const s = H / 400
+    const base = H * .87
     const shore: Fn = x => H * (.8 - .03 * smooth(0, W * .6, x) + .008 * Math.sin(x / W * 9))
     hill(ctx, W, H, shore, { top: '#dcdcfa', bottom: '#8a8dda', depth: H * .16, light: '#ffffff', dark: '#6d70c8', seed: 4, density: 1.4 })
     ctx.fillStyle = 'rgba(244,244,255,.85)'
@@ -339,6 +367,9 @@ const arch: Scene = {
     ctx.lineTo(opening.x - opening.w * 3.4, H * .955)
     ctx.fill()
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
+    const s = H / 400
     // Poppies in the dark foreground, which is where the work is laid out.
     const dark = ctx.createLinearGradient(0, H * .9, 0, H)
     dark.addColorStop(0, 'rgba(15,16,64,0)')
@@ -355,7 +386,7 @@ const arch: Scene = {
     ctx.fillStyle = fade
     ctx.fillRect(0, H * .96, W, H * .04 + 2)
     grain(ctx, W, H, 3)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- IV · the hill */
@@ -367,7 +398,7 @@ const summit: Scene = {
   walk: [.78, .85],
   ground: t => meadow(t) + .03,
   tone: at => at < .78 ? 'light' : 'dark',
-  paint(ctx, W, H) {
+  layers: [{ depth: .09, paint(ctx, W, H) {
     const s = H / 400
     const big: Fn = x => H * bigHill(x / W)
     hill(ctx, W, H, big, {
@@ -395,18 +426,17 @@ const summit: Scene = {
       ctx.moveTo(x, y)
       ctx.lineTo(x, y - tall)
       ctx.stroke()
-      ctx.fillStyle = award.mode === 'named' ? '#f6b455' : '#ee5a44'
-      ctx.beginPath()
-      ctx.moveTo(x, y - tall)
-      ctx.lineTo(x + 8 * s, y - tall + 2.6 * s)
-      ctx.lineTo(x, y - tall + 5.2 * s)
-      ctx.fill()
     })
 
+    grain(ctx, W, H, 11)
+  } }, { depth: .05, paint(ctx, W, H) {
     // A second fold, lower on the same hill.
     const fold: Fn = x => H * (bigHill(x / W) + .13 + .1 * (x / W))
     hill(ctx, W, H, fold, { top: '#12133f', bottom: '#0b0c2a', depth: H * .4, rim: '#5561d0', rimSide: 1, rimStrength: .3, light: '#2f389c', dark: '#05061a', seed: 16 })
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
+    const s = H / 400
     const field: Fn = x => H * meadow(x / W)
     hill(ctx, W, H, field, {
       top: '#8a93e6', bottom: '#30339a', depth: H * .16, rows: '#cfd3ff', rowCount: 8, rowAlpha: .3,
@@ -429,7 +459,7 @@ const summit: Scene = {
     ctx.fillStyle = fade
     ctx.fillRect(0, H * .93, W, H * .07 + 2)
     grain(ctx, W, H, 4)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- V · the field */
@@ -438,11 +468,15 @@ const fieldNoise = noise1(61)
 const fieldBack = (t: number) => .4 - .18 * bump((t - .8) / .34) + .06 * fieldNoise(t * 3) + .1 * smooth(.5, 0, t)
 const fieldMid = (t: number) => .62 - .1 * bump((t - .2) / .3) + .04 * fieldNoise(t * 4 + 8)
 
+export const fieldGround = fieldMid
+export const hillCrest = bigHill
+export const beachEdge = (t: number) => beach(t)
+
 const field: Scene = {
   walk: [.3, .38],
   ground: t => fieldMid(t) + .01,
   tone: at => at < .5 ? 'light' : 'dark',
-  paint(ctx, W, H) {
+  layers: [{ depth: .08, paint(ctx, W, H) {
     const s = H / 400
     const light: Vec = [-.7, -.7]
     const back: Fn = x => H * fieldBack(x / W)
@@ -453,6 +487,9 @@ const field: Scene = {
     tree(ctx, W * .82, back(W * .82) + 10 * s, 58 * s, HEDGE, light, 45)
     tree(ctx, W * .9, back(W * .9) + 8 * s, 30 * s, HEDGE, light, 46)
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
+    const s = H / 400
     const mid: Fn = x => H * fieldMid(x / W)
     hill(ctx, W, H, mid, {
       top: '#4a50c4', bottom: '#1f2178', depth: H * .4, rim: '#c4c9ff', rimSide: -1, rimStrength: .6,
@@ -469,7 +506,7 @@ const field: Scene = {
     ctx.fillStyle = fade
     ctx.fillRect(0, H * .9, W, H * .1 + 2)
     grain(ctx, W, H, 5)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- VI · the islands */
@@ -572,23 +609,35 @@ const islands: Scene = {
   walk: [.28, .38],
   ground: t => isleFront(t) + .012,
   tone: at => at < .8 ? 'light' : 'dark',
-  paint(ctx, W, H) {
+  layers: [{ depth: .16, bob: 3, paint(ctx, W, H) {
     const s = H / 400
     const k = narrow(W, H)
     const light: Vec = [.7, -.65]
-    const haze = '#e7dcd2'
+    const haze = '#f3d6cf'
 
     // The furthest islands first, nearly the colour of the sky.
     far(ctx, W, H, .62, haze, layer => {
       floating(layer, W * mix(.42, .3, k), H * .17, 34 * s, 46 * s, 92, light)
       floating(layer, W * mix(.06, -.02, k), H * .34, 48 * s, 60 * s, 93, light)
     })
-    far(ctx, W, H, .34, haze, layer => {
+  } }, { depth: .12, bob: 5, paint(ctx, W, H) {
+    const s = H / 400
+    const k = narrow(W, H)
+    const light: Vec = [.7, -.65]
+    far(ctx, W, H, .34, '#f3d6cf', layer => {
       floating(layer, W * mix(.9, 1, k), H * .4, 58 * s, 70 * s, 94, light)
       floating(layer, W * mix(.18, .1, k), H * .4, 40 * s, 50 * s, 95, light)
     })
+  } }, { depth: .08, bob: 8, paint(ctx, W, H) {
+    const s = H / 400
+    const k = narrow(W, H)
+    const light: Vec = [.7, -.65]
     floating(ctx, W * mix(.66, .7, k), H * .22, 92 * s, 120 * s, 96, light, true)
 
+    grain(ctx, W, H, 11)
+  } }, { depth: .045, paint(ctx, W, H) {
+    const s = H / 400
+    const haze = '#f3d6cf'
     // The sea of cloud, row on row: small, crowded and hazed far off, bigger and lower close to.
     const rand = rng(97)
     for (let row = 0; row < 5; row++) {
@@ -626,6 +675,11 @@ const islands: Scene = {
       ctx.fillRect(0, y - r * 2, W, H)
     }
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
+    const s = H / 400
+    const k = narrow(W, H)
+    const light: Vec = [.7, -.65]
     // The island underfoot, close enough to walk on.
     const front: Fn = x => H * isleFront(x / W)
     hill(ctx, W, H, front, {
@@ -644,7 +698,7 @@ const islands: Scene = {
     ctx.fillStyle = fade
     ctx.fillRect(0, H * .92, W, H * .08 + 2)
     grain(ctx, W, H, 102)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- VII · the shore */
@@ -655,7 +709,7 @@ const shore: Scene = {
   walk: [.52, .6],
   ground: t => beach(t) + .1,
   tone: at => at > .24 && at < .66 ? 'dark' : 'light',
-  paint(ctx, W, H) {
+  layers: [{ depth: .06, paint(ctx, W, H) {
     const s = H / 400
     const horizon = H * .24
     const sea = ctx.createLinearGradient(0, horizon, 0, H * .7)
@@ -679,6 +733,9 @@ const shore: Scene = {
     ctx.globalAlpha = 1
     waves(ctx, 0, W, horizon, H * .68, '#eeeeff', 82, 18)
 
+    grain(ctx, W, H, 11)
+  } }, { depth: 0, paint(ctx, W, H) {
+    const s = H / 400
     const sandEdge: Fn = x => H * beach(x / W)
     hill(ctx, W, H, sandEdge, { top: '#f2f0ff', bottom: '#d6d4f2', depth: H * .22, light: '#ffffff', dark: '#a9a8dc', seed: 83, density: 1.5 })
     ctx.fillStyle = 'rgba(255,255,255,.85)'
@@ -695,27 +752,40 @@ const shore: Scene = {
       return [x, H * (.8 + d * .19 - .06 * x / W), (1.8 + d * 4.2) * s]
     }, 85, false)
     grain(ctx, W, H, 6, .8)
-  },
+  } }],
 }
 
 /* --------------------------------------------------------------- dissolve */
 
-/** The ground under each plate thins out into mist before the next sky begins. */
-export function dissolve(color: string): Scene['paint'] {
+/**
+ * The ground under each plate thins out into mist before the next sky begins. Into a night sky it simply fades.
+ * Into a morning one it goes through violet and rose on the way, the way the dark does, and never through grey.
+ */
+export function dissolve(color: string, morning: boolean): Paint {
   return (ctx, W, H) => {
+    if (morning) {
+      const dawn = ctx.createLinearGradient(0, 0, 0, H)
+      dawn.addColorStop(0, rgba('#4a3fa6', 1))
+      dawn.addColorStop(.26, rgba('#7a66cc', .82))
+      dawn.addColorStop(.52, rgba('#c793cf', .46))
+      dawn.addColorStop(.78, rgba('#ffc2b8', .16))
+      dawn.addColorStop(1, rgba('#ffc2b8', 0))
+      ctx.fillStyle = dawn
+      ctx.fillRect(0, 0, W, H)
+    }
     const mist = ctx.createLinearGradient(0, 0, 0, H)
     for (let i = 0; i <= 12; i++) {
       const t = i / 12
-      mist.addColorStop(t, rgba(color, Math.pow(1 - t, 2.2)))
+      mist.addColorStop(t, rgba(color, Math.pow(1 - t, morning ? 4 : 2.2)))
     }
     ctx.fillStyle = mist
     ctx.fillRect(0, 0, W, H)
-    // A little of the ground's pigment carried down into it.
+    // Pigment carried down into the night; the last few stars going out over the morning.
     const rand = rng(W | 0)
     const specks: number[] = []
-    const count = Math.round(W * H / 150)
+    const count = Math.round(W * H / (morning ? 700 : 150))
     for (let i = 0; i < count; i++) specks.push(rand() * W, Math.pow(rand(), 2) * H * .7, .4 + rand() * .7)
-    dots(ctx, color, specks, .3)
+    dots(ctx, morning ? '#fff1dc' : color, specks, morning ? .6 : .3)
   }
 }
 
@@ -760,7 +830,7 @@ function cumulus(ctx: Ctx, x: number, y: number, R: number, seed: number) {
 }
 
 const signal: Scene = {
-  paint(ctx, W, H) {
+  layers: [{ depth: 0, paint(ctx, W, H) {
     night(ctx, W, H, '#0f1136', '#5b3b8c', 141, 150)
     moon(ctx, W * .77, H * .15, W * .024)
     const dusk = ctx.createLinearGradient(0, H * .3, 0, H * .54)
@@ -775,11 +845,11 @@ const signal: Scene = {
     tree(ctx, W * .12, H * .73, W * .085, OAK, [.7, -.6], 145)
     tree(ctx, W * .9, H * .79, W * .1, OAK, [.7, -.6], 146)
     grain(ctx, W, H, 147)
-  },
+  } }],
 }
 
 const cascade: Scene = {
-  paint(ctx, W, H) {
+  layers: [{ depth: 0, paint(ctx, W, H) {
     night(ctx, W, H, '#12143c', '#4a3486', 101)
     moon(ctx, W * .24, H * .17, W * .022)
     cumulus(ctx, W * .78, H * .44, W * .2, 102)
@@ -787,22 +857,22 @@ const cascade: Scene = {
     hill(ctx, W, H, x => H * (.52 + .05 * n(x / W * 4)), { top: '#5148d0', bottom: '#1d1b6c', depth: H * .4, rim: '#ff86ae', rimSide: 1, rimStrength: .7, light: '#a79fff', dark: '#14124e', seed: 104 })
     hill(ctx, W, H, x => H * (.86 + .03 * n(x / W * 3 + 4)), { top: '#1d1b6c', bottom: '#100f3c', depth: H * .14, light: '#5c55c8', dark: '#0a0930', seed: 105 })
     grain(ctx, W, H, 106)
-  },
+  } }],
 }
 
 const trail: Scene = {
-  paint(ctx, W, H) {
+  layers: [{ depth: 0, paint(ctx, W, H) {
     night(ctx, W, H, '#0e1034', '#3a2c7a', 111, 260)
     const near = { lit: ['#f38469', '#cf4d58'] as [string, string], shadow: ['#3a2150', '#1f1538'] as [string, string], crest: '#ffc0a6' }
     const far = { lit: ['#d6607c', '#a0436f'] as [string, string], shadow: ['#382a62', '#271b49'] as [string, string], crest: '#ffb39c' }
     dune(ctx, H, { peak: [W * .8, H * .68], left: [W * .3, H * .9], right: [W * 1.5, H * .9], foot: [W * .98, H * 1.04], ...far }, 112)
     dune(ctx, H, { peak: [W * .28, H * .74], left: [W * -.3, H * .98], right: [W * 1.1, H * 1.06], foot: [W * .46, H * 1.04], ...near }, 113)
     grain(ctx, W, H, 114)
-  },
+  } }],
 }
 
 const reflection: Scene = {
-  paint(ctx, W, H) {
+  layers: [{ depth: 0, paint(ctx, W, H) {
     night(ctx, W, H * .56, '#121a4a', '#4a3f88', 121, 90)
     moon(ctx, W * .7, H * .14, W * .03)
     const near = { lit: ['#f38469', '#cf4d58'] as [string, string], shadow: ['#3a2150', '#241840'] as [string, string], crest: '#ffc0a6' }
@@ -839,10 +909,78 @@ const reflection: Scene = {
     ctx.fillStyle = 'rgba(255,190,160,.7)'
     ctx.fillRect(0, H * .55 - .5, W, 1.2)
     grain(ctx, W, H, 125)
-  },
+  } }],
 }
 
-export const scenes = { ridge, dunes, arch, summit, field, islands, shore, signal, cascade, trail, reflection }
+/* --------------------------------------------------------------- the cards of the wins */
+
+// One small place for each kind of win, all with a rise in the middle for its mark to stand on. No two cards get
+// the same one: the variant moves the land and the trees about.
+const RISE = .74
+const mirror = (ctx: Ctx, W: number) => { ctx.translate(W, 0); ctx.scale(-1, 1) }
+const MORNINGS = [['#6d8ae2', '#ffd9c6'], ['#5f6fd0', '#f7b9b4'], ['#7fa2ea', '#ffe9d0']]
+const DUSKS = [['#1b1450', '#f0666a'], ['#241a5e', '#f38a5c'], ['#120f40', '#b8488a']]
+
+/** Broken into: a red dusk behind a dark hill, somewhere to plant a flag. */
+const flagged: Scene = {
+  layers: [{ depth: 0, paint(ctx, W, H, variant) {
+    if (variant % 2) mirror(ctx, W)
+    const rand = rng(160 + variant * 7)
+    const n = noise1(161 + variant)
+    const [top, low] = DUSKS[variant % DUSKS.length]
+    night(ctx, W, H, top, low, 162 + variant, 46)
+    cumulus(ctx, W * mix(.74, .9, rand()), H * .74, W * .13, 163 + variant)
+    hill(ctx, W, H, x => H * (.68 + .1 * n(x / W * 4)), { top: '#a83c72', bottom: '#4a2068', depth: H * .4, rim: '#ffb39c', rimSide: 1, rimStrength: .6, light: '#f08a8a', dark: '#3a1650', seed: 164 + variant })
+    hill(ctx, W, H, x => H * (RISE + .22 * (1 - bump((x / W - .5) / .34)) + .03 * n(x / W * 5 + 7)), { top: '#3b2a8c', bottom: '#14123a', depth: H * .3, rim: '#ff9d86', rimSide: 1, rimStrength: 1, rows: '#8f6fd0', rowCount: 8, rowAlpha: .22, light: '#8a6fd8', dark: '#0d0b30', seed: 165 + variant })
+    tree(ctx, W * mix(.08, .22, rand()), H * .98, W * .055, OAK, [.7, -.6], 166 + variant)
+    grain(ctx, W, H, 167)
+  } }],
+}
+
+/** Built: a clear morning on open ground, somewhere to stack stones. */
+const stacked: Scene = {
+  layers: [{ depth: 0, paint(ctx, W, H, variant) {
+    if (variant % 2) mirror(ctx, W)
+    const rand = rng(170 + variant * 7)
+    const n = noise1(171 + variant)
+    const sky = ctx.createLinearGradient(0, 0, 0, H)
+    const [top, low] = MORNINGS[variant % MORNINGS.length]
+    sky.addColorStop(0, top)
+    sky.addColorStop(.75, low)
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, W, H)
+    const bank = { x: W * mix(.12, .3, rand()), y: H * .82 }
+    const clumps = Array.from({ length: 24 }, () => {
+      const a = rand() * Math.PI, d = Math.sqrt(rand()) * W * .15
+      const x = bank.x + Math.cos(a) * d * 1.5, y = bank.y - Math.sin(a) * d
+      return { x, y, r: W * (.035 + rand() * .035), lit: clamp(.45 + (bank.y - y) / W * 2.2) }
+    }).sort((a, b) => a.y - b.y)
+    foliage(ctx, clumps, { dark: '#4a57c0', mid: '#7f8fe6', lit: '#b9c4fa', dab: '#eef0ff', deep: '#39439e' }, [-.5, -.6], rand, .5)
+    hill(ctx, W, H, x => H * (.72 + .12 * n(x / W * 4 + 2)), { top: '#7d86e2', bottom: '#3a3ea6', depth: H * .4, rim: '#e2e5ff', rimSide: -1, rimStrength: .5, light: '#d3d7ff', dark: '#2a2e8a', seed: 174 + variant })
+    hill(ctx, W, H, x => H * (RISE + .2 * (1 - bump((x / W - .5) / .4)) + .03 * n(x / W * 5 + 9)), { top: '#4a50c4', bottom: '#15164a', depth: H * .3, rim: '#d3d8ff', rimSide: -1, rimStrength: .8, rows: '#9aa0f4', rowCount: 8, rowAlpha: .26, light: '#a3a9f6', dark: '#12134e', seed: 175 + variant })
+    tree(ctx, W * mix(.78, .92, rand()), H * .97, W * .06, HEDGE, [-.7, -.7], 176 + variant)
+    poppies(ctx, 26, r => [r() * W, H * (.93 + r() * .06), W * (.007 + r() * .006)], 177 + variant)
+    grain(ctx, W, H, 178)
+  } }],
+}
+
+/** Given: deep night, and nothing in it but the moon. */
+const given: Scene = {
+  layers: [{ depth: 0, paint(ctx, W, H) {
+    night(ctx, W, H, '#0b0d34', '#4a3a8e', 181, 190)
+    const n = noise1(182)
+    const halo = ctx.createRadialGradient(W * .5, H * .44, 0, W * .5, H * .44, W * .4)
+    halo.addColorStop(0, 'rgba(246,200,130,.3)')
+    halo.addColorStop(1, 'rgba(246,200,130,0)')
+    ctx.fillStyle = halo
+    ctx.fillRect(0, 0, W, H)
+    dune(ctx, H, { peak: [W * .2, H * .78], left: [W * -.3, H], right: [W * .8, H * 1.04], foot: [W * .34, H * 1.06], lit: ['#c98a6a', '#8a4a6e'], shadow: ['#2b2058', '#1a1640'], crest: '#ffe0b0' }, 183)
+    hill(ctx, W, H, x => H * (.93 + .03 * n(x / W * 4) - .06 * bump((x / W - .86) / .2)), { top: '#3a3490', bottom: '#14153f', depth: H * .16, rim: '#ffd9a0', rimSide: -1, rimStrength: .8, light: '#8a84e0', dark: '#0d0e30', seed: 184 })
+    grain(ctx, W, H, 185)
+  } }],
+}
+
+export const scenes = { flagged, stacked, given, ridge, dunes, arch, summit, field, islands, shore, signal, cascade, trail, reflection }
 export type SceneName = keyof typeof scenes
 
 /** Ground colour under each plate. The painting ends in it and the page carries on in it. */
