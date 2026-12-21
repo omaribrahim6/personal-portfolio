@@ -1,9 +1,9 @@
 import { awards } from '../../content'
 import {
   BLUE_ROCK, HEDGE, OAK, RED_ROCK, VIOLET_ROCK, blend, bump, cairn, clamp, cypress, dots, foliage, grain, hill, mix, noise1, palm, poppies, rgba, rng, rocks, smooth, tree, waves,
-  type Ctx, type Fn, type Foliage, type Vec,
+  sheetOf, type Ctx, type Fn, type Foliage, type Vec,
 } from './core'
-import { isleOf, mountains, pile, sandface, sheetOf, water, type Ball } from './relief'
+import { isleOf, mountains, pile, sandface, water, type Ball } from './relief'
 
 type Paint = (ctx: Ctx, W: number, H: number, variant: number) => void
 /**

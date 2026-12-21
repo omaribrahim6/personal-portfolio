@@ -1,13 +1,17 @@
 import type { Order, Sheet } from './paint.worker'
 
 // Where paintings are ordered from. One worker paints them all, one at a time, whichever is nearest the window
-// first. In a browser that cannot draw in a worker, the same code paints on the page instead.
+// first. While the page is being scrolled only what is about to come into view is painted, and the rest waits for a
+// pause. In a browser that cannot draw in a worker, the same code paints on the page instead.
 
 type Job = Omit<Order, 'id'>
 type Waiting = { job: Job; away: () => number; hang: (sheet: CanvasImageSource) => void }
 let worker: Worker | null | undefined
 let count = 0, busy = 0
 const waiting = new Map<number, Waiting>()
+/** How long after the last scroll the page counts as still, in milliseconds. */
+const PAUSE = 160
+let scrolled = -Infinity, later = 0
 
 async function here({ job, hang }: Waiting) {
   const { paint } = await import('./paint.worker')
@@ -45,17 +49,25 @@ function hire(): Worker | null {
       for (const order of left) void here(order)
     }
     worker = hired
+    window.addEventListener('scroll', () => { scrolled = performance.now() }, { passive: true })
   } catch { /* painted on the page */ }
   return worker
 }
 
 function next() {
+  window.clearTimeout(later)
   if (busy || !worker || !waiting.size) return
-  let nearest = Infinity
+  let nearest = Infinity, first = 0
   for (const [id, { away }] of waiting) {
     const distance = away()
-    if (distance < nearest) { nearest = distance; busy = id }
+    if (distance < nearest) { nearest = distance; first = id }
   }
+  if (!first) return
+  if (nearest > window.innerHeight * 1.5 && performance.now() - scrolled < PAUSE) {
+    later = window.setTimeout(next, PAUSE)
+    return
+  }
+  busy = first
   worker.postMessage({ ...waiting.get(busy)!.job, id: busy } satisfies Order)
 }
 

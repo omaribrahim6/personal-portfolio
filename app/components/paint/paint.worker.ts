@@ -18,7 +18,7 @@ if (typeof document === 'undefined') {
   addEventListener('message', (event: MessageEvent<Order>) => {
     const order = event.data
     const canvas = new OffscreenCanvas(Math.round(order.W * order.ratio), Math.round(order.H * order.ratio))
-    const ctx = canvas.getContext('2d') as unknown as Ctx | null
+    const ctx = canvas.getContext('2d', { willReadFrequently: false }) as unknown as Ctx | null
     if (ctx) paint(ctx, order)
     const reply: Sheet = { id: order.id, bitmap: ctx && canvas.transferToImageBitmap() }
     ;(postMessage as unknown as (message: Sheet, transfer: Transferable[]) => void)(reply, reply.bitmap ? [reply.bitmap] : [])

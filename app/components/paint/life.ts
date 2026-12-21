@@ -1,6 +1,5 @@
 import { awards } from '../../content'
-import { clamp, mix, poppy, rgba, rng, smooth, type Ctx } from './core'
-import { sheetOf } from './relief'
+import { clamp, mix, poppy, rgba, rng, sheetOf, smooth, type Ctx } from './core'
 import { beachEdge, fieldGround, hillCrest, scenes, type GROUND } from './scenes'
 
 // The living things in each painting: fireflies, blown sand, light on water, flags, poppies, birds. Each is set up

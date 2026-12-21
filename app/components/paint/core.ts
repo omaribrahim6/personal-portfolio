@@ -64,18 +64,31 @@ export function below(ctx: Ctx, W: number, H: number, y: Fn) {
   ctx.closePath()
 }
 
-/** Many small dots in one fill call. */
+/** How many dots go into one fill. A fill cannot be interrupted, so thousands in one would hold up the page's frames. */
+const HANDFUL = 900
+
+/** Many small dots, a handful to a fill. In the worker, each handful is waited for before the next. */
 export function dots(ctx: Ctx, color: string, points: number[], alpha = 1) {
   ctx.globalAlpha = alpha
   ctx.fillStyle = color
-  ctx.beginPath()
-  for (let i = 0; i < points.length; i += 3) {
-    const r = points[i + 2]
-    ctx.moveTo(points[i] + r, points[i + 1])
-    ctx.arc(points[i], points[i + 1], r, 0, 6.2832)
+  for (let from = 0; from < points.length; from += HANDFUL * 3) {
+    const to = Math.min(points.length, from + HANDFUL * 3)
+    ctx.beginPath()
+    for (let i = from; i < to; i += 3) {
+      const r = points[i + 2]
+      ctx.moveTo(points[i] + r, points[i + 1])
+      ctx.arc(points[i], points[i + 1], r, 0, 6.2832)
+    }
+    ctx.fill()
+    if (to - from === HANDFUL * 3 && typeof document === 'undefined') ctx.getImageData(0, 0, 1, 1)
   }
-  ctx.fill()
   ctx.globalAlpha = 1
+}
+
+/** A canvas to work on, wherever this is running: in a worker there is no document. */
+export function sheetOf(width: number, height: number): HTMLCanvasElement {
+  if (typeof document === 'undefined') return new OffscreenCanvas(width, height) as unknown as HTMLCanvasElement
+  return Object.assign(document.createElement('canvas'), { width, height })
 }
 
 export type Hill = {
@@ -499,15 +512,38 @@ export function waves(ctx: Ctx, x0: number, x1: number, horizon: number, bottom:
   ctx.globalAlpha = 1
 }
 
+/** One square of grain for each sharpness, laid side by side over a painting. */
+const GRAIN = 384
+const grains = new Map<number, HTMLCanvasElement>()
+function grainOf(ratio: number) {
+  const made = grains.get(ratio)
+  if (made) return made
+  const tile = sheetOf(Math.round(GRAIN * ratio), Math.round(GRAIN * ratio))
+  const ctx = tile.getContext('2d')
+  if (ctx) {
+    const rand = rng(29)
+    const light: number[] = [], dark: number[] = []
+    for (let i = 0; i < GRAIN * GRAIN / 26; i++) (rand() > .5 ? light : dark).push(rand() * GRAIN, rand() * GRAIN, .35 + rand() * .45)
+    ctx.scale(tile.width / GRAIN, tile.height / GRAIN)
+    dots(ctx, '#ffffff', light, .07)
+    dots(ctx, '#000020', dark, .1)
+  }
+  grains.set(ratio, tile)
+  return tile
+}
+
 /** Fine grain over everything already painted, so flat areas still read as pigment. */
 export function grain(ctx: Ctx, W: number, H: number, seed: number, amount = 1) {
-  const rand = rng(seed)
-  const count = Math.round(W * H / 26 * amount)
-  const light: number[] = [], dark: number[] = []
-  for (let i = 0; i < count; i++) (rand() > .5 ? light : dark).push(rand() * W, rand() * H, .35 + rand() * .45)
+  const { a, b } = ctx.getTransform()
+  const tile = grainOf(Math.round(Math.hypot(a, b) * 100) / 100)
+  const pattern = ctx.createPattern(tile, 'repeat')
+  if (!pattern) return
+  // Each painting starts somewhere else on the square, so sheets that overlap do not line up.
+  pattern.setTransform(new DOMMatrix([GRAIN / tile.width, 0, 0, GRAIN / tile.height, seed * 71 % GRAIN, seed * 131 % GRAIN]))
   ctx.save()
   ctx.globalCompositeOperation = 'source-atop'
-  dots(ctx, '#ffffff', light, .07)
-  dots(ctx, '#000020', dark, .1)
+  ctx.globalAlpha = Math.min(1, amount)
+  ctx.fillStyle = pattern
+  ctx.fillRect(0, 0, W, H)
   ctx.restore()
 }

@@ -5,8 +5,9 @@ import { order } from './paint/easel'
 import { scenes, type SceneName } from './paint/scenes'
 
 /**
- * A canvas that paints one sheet of a scene, once, at the size it is laid out at. It waits until it is near the
- * viewport, and repaints only if its box really changes, so scrolling never triggers any drawing.
+ * A canvas that paints one sheet of a scene, once, at the size it is laid out at. Everything down the page is asked
+ * for early and made nearest first, so that it is ready before anyone gets there. Cards off to the side wait until
+ * they are close. It repaints only if its box really changes.
  */
 export default function Painting({ scene, layer = 0, variant = 0, dissolveOf, morning = false, className }: {
   scene?: SceneName
@@ -49,7 +50,7 @@ export default function Painting({ scene, layer = 0, variant = 0, dissolveOf, mo
 
     const approach = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) { near = true; paint() }
-    }, { rootMargin: '200% 60%' })
+    }, { rootMargin: '2000% 60%' })
     approach.observe(el)
     const resize = new ResizeObserver(() => {
       window.clearTimeout(timer)

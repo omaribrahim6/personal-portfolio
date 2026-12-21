@@ -1,4 +1,4 @@
-import { hex, type Ctx, type Fn, type Vec } from './core'
+import { hex, sheetOf, type Ctx, type Fn, type Vec } from './core'
 
 // The part of the painting kit that works per pixel. Land, sand, stone, leaves, water and far mountains are each a
 // small shader that is run once, onto one shared canvas, and laid into the painting where a brush would have been.
@@ -10,12 +10,6 @@ type Name = 'land' | 'sand' | 'blobs' | 'peaks' | 'sea' | 'isle'
 type Program = { program: WebGLProgram; at: (name: string) => WebGLUniformLocation | null; checked: boolean }
 type Studio = { gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; programs: Map<Name, Program>; crest: WebGLTexture; quad: WebGLBuffer; instances: WebGLBuffer }
 let studio: Studio | null | undefined
-
-/** A canvas to work on, wherever this is running: in a worker there is no document. */
-export function sheetOf(width: number, height: number): HTMLCanvasElement {
-  if (typeof document === 'undefined') return new OffscreenCanvas(width, height) as unknown as HTMLCanvasElement
-  return Object.assign(document.createElement('canvas'), { width, height })
-}
 
 /* ------------------------------------------------------------------ shaders */
 
@@ -513,8 +507,13 @@ function programOf({ gl, programs }: Studio, name: Name): Program {
   return made
 }
 
-/** How many pixels are worked out in one go. */
-const BAND = 120_000
+/** How long the graphics card may be kept busy in one go, in milliseconds. The page draws its frames in between. */
+const TURN = 6
+/** Pixels timed at once while finding out how fast a shader runs on this machine, and how many times. */
+const TRIAL = 60_000, TRIALS = 4
+/** What each shader has shown it can do, in pixels per millisecond: its best, since the rest of a time is spent queueing behind the page. */
+const pace = new Map<Name, { best: number; trials: number }>()
+const pixel = new Uint8Array(4)
 
 type Value = number | number[] | string | string[]
 const color = (c: string) => hex(c).map(v => v / 255)
@@ -551,14 +550,29 @@ function run(ctx: Ctx, name: Name, unit: number, seed: number, box: [number, num
       else if (value.length === 3) gl.uniform3fv(where, value as number[])
       else gl.uniform4fv(where, value as number[])
     }
-    // A band at a time, each finished before the next is asked for: the page has to draw its frames in between.
+    // A band at a time, each finished before the next is asked for. Reading a pixel back is what waits for it:
+    // browsers treat finish() as a flush.
+    const settle = (y: number) => gl.readPixels(x0, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
     const inBands = (draw: () => void) => {
-      const tall = Math.max(16, Math.ceil(BAND / (x1 - x0)))
-      for (let y = y0; y < y1; y += tall) {
-        const deep = Math.min(tall, y1 - y)
-        gl.scissor(x0, ch - y - deep, x1 - x0, deep)
+      const wide = x1 - x0, known = pace.get(name) ?? { best: 4_000, trials: 0 }
+      pace.set(name, known)
+      for (let y = y0; y < y1;) {
+        const trial = known.trials < TRIALS
+        const deep = Math.min(Math.max(4, Math.round((trial ? TRIAL : known.best * TURN) / wide)), y1 - y)
+        const foot = ch - y - deep
+        gl.scissor(x0, foot, wide, deep)
+        // The trip to the graphics card and back takes a while by itself, so that is timed first and taken off.
+        if (trial) settle(foot)
+        const before = performance.now()
+        if (trial) settle(foot)
+        const from = performance.now()
         draw()
-        gl.finish()
+        settle(foot)
+        if (trial) {
+          known.best = Math.max(known.best, wide * deep / Math.max(.5, performance.now() - from - (from - before)))
+          known.trials++
+        }
+        y += deep
       }
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, s.quad)
