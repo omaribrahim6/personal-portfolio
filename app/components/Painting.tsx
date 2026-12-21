@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { dissolve, scenes, type SceneName } from './paint/scenes'
+import { order } from './paint/easel'
+import { scenes, type SceneName } from './paint/scenes'
 
 /**
  * A canvas that paints one sheet of a scene, once, at the size it is laid out at. It waits until it is near the
@@ -24,6 +25,7 @@ export default function Painting({ scene, layer = 0, variant = 0, dissolveOf, mo
     const el = canvas.current
     if (!el) return
     let near = false, painted = '', timer = 0
+    let withdraw = () => {}
 
     function paint() {
       const W = el!.clientWidth, H = el!.clientHeight
@@ -32,20 +34,22 @@ export default function Painting({ scene, layer = 0, variant = 0, dissolveOf, mo
       // Sharp on dense screens, but never an unreasonable number of pixels, and fewer for the sheets further off.
       const sheet = scene && scenes[scene].layers[layer]
       const ratio = Math.min(window.devicePixelRatio || 1, sheet?.depth ? 1.5 : 2, Math.sqrt(4.2e6 / (W * H)))
-      el!.width = Math.round(W * ratio)
-      el!.height = Math.round(H * ratio)
-      const ctx = el!.getContext('2d')
-      if (!ctx) return
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-      ctx.clearRect(0, 0, W, H)
-      if (dissolveOf) dissolve(dissolveOf, morning)(ctx, W, H, variant)
-      else sheet?.paint(ctx, W, H, variant)
-      el!.dataset.painted = 'true'
+      withdraw()
+      const away = () => {
+        const { top, bottom } = el!.getBoundingClientRect()
+        return Math.max(0, top - window.innerHeight, -bottom)
+      }
+      withdraw = order({ W, H, ratio, scene, layer, variant, dissolveOf, morning }, away, picture => {
+        el!.width = Math.round(W * ratio)
+        el!.height = Math.round(H * ratio)
+        el!.getContext('2d')?.drawImage(picture, 0, 0)
+        el!.dataset.painted = 'true'
+      })
     }
 
     const approach = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) { near = true; paint() }
-    }, { rootMargin: '120% 0px' })
+    }, { rootMargin: '200% 60%' })
     approach.observe(el)
     const resize = new ResizeObserver(() => {
       window.clearTimeout(timer)
@@ -55,10 +59,11 @@ export default function Painting({ scene, layer = 0, variant = 0, dissolveOf, mo
 
     return () => {
       window.clearTimeout(timer)
+      withdraw()
       approach.disconnect()
       resize.disconnect()
     }
   }, [scene, layer, variant, dissolveOf, morning])
 
-  return <canvas ref={canvas} className={className} aria-hidden="true" />
+  return <canvas ref={canvas} data-sheet={scene ?? 'dissolve'} className={className} aria-hidden="true" />
 }

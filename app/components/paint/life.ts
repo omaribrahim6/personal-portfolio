@@ -1,5 +1,6 @@
 import { awards } from '../../content'
-import { clamp, mix, rgba, rng, smooth, type Ctx } from './core'
+import { clamp, mix, poppy, rgba, rng, smooth, type Ctx } from './core'
+import { sheetOf } from './relief'
 import { beachEdge, fieldGround, hillCrest, scenes, type GROUND } from './scenes'
 
 // The living things in each painting: fireflies, blown sand, light on water, flags, poppies, birds. Each is set up
@@ -243,7 +244,16 @@ const summit: Alive = (W, H) => {
 
 // V. The field in flower. The nearest poppies stand on their own stems: they move with the wind, and part
 // around the pointer like grass around a hand.
+const HEAD = 24
 const field: Alive = (W, H) => {
+  // Each colour of flower is drawn once, large, and then stamped: two hundred of them have to move every frame.
+  const heads = [.1, .5, .9].map(hot => {
+    const stamp = sheetOf(HEAD * 4.4, HEAD * 4.4), pen = stamp.getContext('2d')!
+    pen.scale(2, 2)
+    pen.translate(HEAD * 1.1, HEAD * 1.1)
+    poppy(pen, HEAD, hot)
+    return stamp
+  })
   const rand = rng(307)
   const s = H / 400
   const stand = Array.from({ length: Math.round(clamp(W / 8.5, 46, 220)) }, () => {
@@ -257,6 +267,7 @@ const field: Alive = (W, H) => {
   return (ctx, now) => {
     flock(ctx, now)
     ctx.lineCap = 'round'
+    const base = ctx.getTransform()
     for (const p of stand) {
       // Gusts cross the field from the left, so the flowers bow one after another.
       const gust = Math.sin(now.t * 1.25 - p.x / W * 7 + p.phase * .25) * .13 + Math.sin(now.t * 2.7 + p.phase) * .04
@@ -274,29 +285,12 @@ const field: Alive = (W, H) => {
       ctx.moveTo(p.x, p.y)
       ctx.quadraticCurveTo(p.x + Math.sin(p.own) * p.tall * .4, p.y - p.tall * .6, hx, hy)
       ctx.stroke()
-      ctx.save()
-      ctx.translate(hx, hy)
-      ctx.rotate(a * .9)
-      const z = p.size
-      ctx.fillStyle = p.hot > .8 ? '#c4312b' : '#b92a2c'
-      ctx.beginPath()
-      ctx.ellipse(0, -z * .22, z * .62, z * .46, 0, 0, TAU)
-      ctx.fill()
-      ctx.fillStyle = p.hot > .6 ? '#f56f42' : p.hot > .2 ? '#e9482f' : '#d13a30'
-      ctx.beginPath()
-      ctx.ellipse(-z * .32, 0, z * .56, z * .46, -.42, 0, TAU)
-      ctx.ellipse(z * .33, -z * .03, z * .54, z * .45, .46, 0, TAU)
-      ctx.fill()
-      ctx.fillStyle = 'rgba(255,182,134,.6)'
-      ctx.beginPath()
-      ctx.ellipse(-z * .3, -z * .2, z * .3, z * .12, -.4, 0, TAU)
-      ctx.ellipse(z * .34, -z * .22, z * .28, z * .11, .4, 0, TAU)
-      ctx.fill()
-      ctx.fillStyle = 'rgba(36,8,26,.85)'
-      ctx.beginPath()
-      ctx.ellipse(0, z * .02, z * .17, z * .14, 0, 0, TAU)
-      ctx.fill()
-      ctx.restore()
+      const head = heads[Math.min(2, Math.floor(p.hot * 3))], z = p.size / HEAD
+      const c = Math.cos(a * .9) * z, n = Math.sin(a * .9) * z
+      const { a: ra, d: rd, e: re, f: rf } = base
+      ctx.setTransform(ra * c, rd * n, -ra * n, rd * c, ra * hx + re, rd * hy + rf)
+      ctx.drawImage(head, -HEAD * 1.1, -HEAD * 1.1, HEAD * 2.2, HEAD * 2.2)
+      ctx.setTransform(base)
     }
     // The feet of the nearest ones go down into the dark the next chapter is written on.
     const foot = ctx.createLinearGradient(0, H * .88, 0, H)
