@@ -49,7 +49,6 @@
   opacity: .78;
   transition: opacity .25s ease;
 }
-.links a i { font-style: normal; opacity: .55; margin-right: .2em; }
 .links a:hover, .links a:focus-visible, .links a[aria-current] { opacity: 1; }
 .links a::after {
   content: '';
@@ -70,7 +69,7 @@
   color: inherit;
 }
 
-/* The index on small screens: the chapters as a list of places. */
+/* The index on small screens: the chapters as a list. */
 .index {
   position: fixed;
   inset: 0;
@@ -89,9 +88,7 @@
 
 .index nav { display: grid; gap: .3rem; }
 .index nav a {
-  display: grid;
-  gap: .15rem;
-  padding: .7rem 0;
+  padding: .95rem 0;
   border-bottom: 1px solid rgba(242, 236, 219, .14);
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 8.4vw, 2.8rem);
@@ -99,7 +96,6 @@
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
   line-height: 1.05;
 }
-.index nav a span { opacity: .6; }
 .index nav a[aria-current] { color: var(--color-coral); }
 
 .elsewhere { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; }

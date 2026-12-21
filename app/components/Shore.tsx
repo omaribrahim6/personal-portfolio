@@ -64,7 +64,7 @@ export default function Shore() {
         <footer className={`measure label ${styles.footer}`}>
           <p>Designed &amp; built by <span>Omar</span></p>
           <p suppressHydrationWarning>© {new Date().getFullYear()} All rights reserved.</p>
-          <a href="#home">Back to the ridge <ArrowUp size={12} /></a>
+          <a href="#home">Back to the top <ArrowUp size={12} /></a>
         </footer>
       </Ground>
     </section>
