@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { roleFilters, roles, type Category, type Role } from '../content'
 import Plate, { Ground } from './Plate'
 import Rail from './Rail'
-import { rng } from './paint/core'
+import { blend, rng } from './paint/core'
 import styles from './Story.module.css'
 
 const MONTH_LETTERS = 'JFMAMJJASOND'
@@ -22,7 +22,7 @@ const thisMonth = () => { const today = new Date(); return today.getFullYear() *
 const unknown = () => null
 
 // The plot's own coordinates. It stretches to whatever box it is given.
-const VW = 600, GAP = 30, RISE = 50, TOP = 56
+const VW = 1200, GAP = 31, RISE = 86, TOP = 96
 
 /** A smooth line through the given points. */
 function through(points: [number, number][]) {
@@ -35,6 +35,9 @@ function through(points: [number, number][]) {
   }
   return d
 }
+
+/** The whole sheet of land a dune rises out of. It runs past both ends of the plot, under the names and off the window. */
+const land = (crest: string, base: number, floor: number) => `M${-VW} ${base}L${crest.slice(1)}L${VW * 2} ${crest.split(' ').at(-1)}V${floor + 4}H${-VW}Z`
 
 export default function Story() {
   const [filter, setFilter] = useState<Category | 'all'>('all')
@@ -62,7 +65,9 @@ export default function Story() {
         for (let col = row.from; col <= row.to; col++) points.push([(col + .55) * cw, base - RISE * (.74 + rand() * .26)])
         if (row.continues) points.push([VW + cw, base - RISE * .8])
         else points.push([x1 + cw * .5, base - RISE * .16], [x1 + cw * 1.5, base])
-        return { ...row, base, crest: through(points), end: row.continues ? VW + cw : x1 + cw * 1.5, start: x0 - cw * 2.6 }
+        // Where the moon stands when this dune is the one being read: over its highest point.
+        const peak = points.reduce((best, point) => point[1] < best[1] && point[0] < VW * .97 ? point : best)
+        return { ...row, base, peak, crest: through(points) }
       })
     const years = Array.from({ length: cols }, (_, col) => first + col).flatMap((index, col) => col === 0 || index % 12 === 0 ? [{ col, year: Math.floor(index / 12) }] : [])
     return { first, cols, rows, years, height: TOP + (rows.length + 1) * GAP }
@@ -70,6 +75,7 @@ export default function Story() {
 
   const shown = entries.filter(role => filter === 'all' || role.category === filter)
   const lit = hover ?? active
+  const over = range?.rows.find(row => row.role.id === lit) ?? null
 
   // The range follows whichever card the rail is showing.
   const follow = useCallback((index: number) => setActive(shown[index]?.id ?? null), [shown])
@@ -129,28 +135,42 @@ export default function Story() {
           <div className={styles.body}>
             <div className={styles.range}>
               <p className={`label ${styles.rangeHead}`}>the range · one dune per role, as wide as the months it lasted</p>
-              <div className={styles.plot} style={{ aspectRatio: range ? `${VW} / ${range.height}` : `${VW} / 380` }}>
+              <div className={styles.plot}>
                 {range && (
                   <>
                     <svg viewBox={`0 0 ${VW} ${range.height}`} preserveAspectRatio="none" aria-hidden="true">
                       <defs>
-                        <linearGradient id="dune-rest" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" stopColor="#6a4486" stopOpacity=".5" /><stop offset=".7" stopColor="#3a2452" stopOpacity="0" />
-                        </linearGradient>
-                        <linearGradient id="dune-lit" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" stopColor="#f6866a" /><stop offset=".28" stopColor="#c8485a" stopOpacity=".92" /><stop offset=".75" stopColor="#4a2350" stopOpacity="0" />
-                        </linearGradient>
+                        {/* Far dunes are paler and closer to the colour of the sky; near ones are nearly the ground. */}
+                        {range.rows.map(({ role, base }, index) => {
+                          const near = index / Math.max(1, range.rows.length - 1)
+                          return (
+                            <linearGradient key={role.id} id={`dune-${role.id}`} gradientUnits="userSpaceOnUse" x1="0" y1={base - RISE} x2="0" y2={base + GAP}>
+                              <stop offset="0" stopColor={blend('#9a63b0', '#5a3274', near)} /><stop offset=".64" stopColor={blend('#4a3074', '#2a1a48', near)} /><stop offset="1" stopColor="#1c1433" />
+                            </linearGradient>
+                          )
+                        })}
+                        {range.rows.map(({ role, base }) => (
+                          <linearGradient key={role.id} id={`lit-${role.id}`} gradientUnits="userSpaceOnUse" x1="0" y1={base - RISE} x2="0" y2={base + GAP * .4}>
+                            <stop offset="0" stopColor="#ff9a78" /><stop offset=".42" stopColor="#dd5660" /><stop offset=".86" stopColor="#7a2c58" /><stop offset="1" stopColor="#4a2150" />
+                          </linearGradient>
+                        ))}
                       </defs>
-                      {range.rows.map(({ role, base, crest, start, end }) => (
+                      {range.years.map(({ col, year }) => <path key={year} className={styles.year} d={`M${(col * VW / range.cols).toFixed(1)} 0V${range.height}`} />)}
+                      {range.rows.map(({ role, base, crest }) => (
                         <g key={role.id} className={styles.dune} data-category={role.category} data-active={lit === role.id}
                           data-dim={filter !== 'all' && role.category !== filter}>
-                          <path className={styles.fill} d={`${crest}L${end.toFixed(1)} ${base + RISE}L${start.toFixed(1)} ${base + RISE}Z`} />
-                          <path className={styles.glow} d={`${crest}L${end.toFixed(1)} ${base + RISE}L${start.toFixed(1)} ${base + RISE}Z`} />
+                          <path fill={`url(#dune-${role.id})`} d={land(crest, base, range.height)} />
+                          <path className={styles.glow} fill={`url(#lit-${role.id})`} d={land(crest, base, range.height)} />
                           <path className={styles.crest} d={crest} />
-                          <path className={styles.floor} d={`M0 ${base}H${VW}`} />
                         </g>
                       ))}
                     </svg>
+                    {over && (
+                      <span className={styles.moon} aria-hidden="true" data-late={over.peak[0] > VW * .7}
+                        style={{ left: `${over.peak[0] / VW * 100}%`, top: `${over.peak[1] / range.height * 100}%` }}>
+                        <i /><b>{over.role.period}</b>
+                      </span>
+                    )}
                     <ul className={styles.rows}>
                       {range.rows.map(({ role, base, continues }) => (
                         <li key={role.id} style={{ top: `${(base - GAP) / range.height * 100}%`, height: `${GAP / range.height * 100}%` }}>
@@ -196,6 +216,9 @@ export default function Story() {
                       </li>
                     ))}
                   </ul>
+                  <svg className={styles.land} viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 74C90 68 150 22 226 16c26 14 60 52 174 58v16H0Z" /><path d="M226 16c26 14 60 52 174 58v16H262c12-24-22-40-36-74Z" /><path d="M0 84c70-22 120-30 176-30 40 8 90 30 224 34v2H0Z" />
+                  </svg>
                 </motion.li>
               ))}
             </Rail>

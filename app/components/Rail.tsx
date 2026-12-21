@@ -21,10 +21,10 @@ export default function Rail({ label, reset, onActive, children }: {
     const el = track.current
     if (!el) return
     const cards = Array.from(el.children) as HTMLElement[]
-    const left = el.scrollLeft
+    const left = el.scrollLeft, first = cards[0]?.offsetLeft ?? 0
     let index = 0, best = Infinity
     cards.forEach((card, i) => {
-      const gap = Math.abs(card.offsetLeft - left)
+      const gap = Math.abs(card.offsetLeft - first - left)
       if (gap < best) { best = gap; index = i }
     })
     const end = left + el.clientWidth >= el.scrollWidth - 2
@@ -54,7 +54,7 @@ export default function Rail({ label, reset, onActive, children }: {
     const el = track.current
     if (!el) return
     const card = el.children[Math.max(0, Math.min(state.count - 1, state.index + delta))] as HTMLElement | undefined
-    if (card) el.scrollTo({ left: card.offsetLeft })
+    if (card) el.scrollTo({ left: card.offsetLeft - (el.children[0] as HTMLElement).offsetLeft })
   }
 
   function onKey(event: React.KeyboardEvent) {

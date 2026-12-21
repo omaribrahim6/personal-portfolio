@@ -4,18 +4,23 @@
 
 .body {
   display: grid;
-  gap: clamp(2.5rem, 6vw, 5.5rem);
+  gap: clamp(2.5rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ------------------------------------------------------------------ the range */
 
-.range { --gutter: 6.4rem; }
+.range { --gutter: 8.5rem; }
 
-.rangeHead { margin-bottom: .4rem; opacity: .62; }
+.rangeHead { margin-bottom: 0; opacity: .72; }
 
+/* A landscape in its own right: it starts at the names and runs off the right of the window, as the dunes still going do. */
 .plot {
   position: relative;
+  width: auto;
+  height: clamp(20rem, 52svh, 31rem);
   margin-left: var(--gutter);
+  margin-right: calc(var(--edge) * -1);
 }
 
 .plot svg {
@@ -23,35 +28,64 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  /* Whatever is still going runs off the edge of the plot rather than stopping at it. */
-  -webkit-mask-image: linear-gradient(to right, #000 90%, transparent);
-  mask-image: linear-gradient(to right, #000 90%, transparent);
+  overflow: visible;
 }
+
+.year { stroke: rgba(242, 236, 219, .1); stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
 
 .dune { --c: var(--color-coral); transition: opacity .35s ease; }
 .dune[data-category='volunteer'] { --c: var(--color-gold); }
 .dune[data-category='education'] { --c: var(--color-peri); }
-.dune[data-dim='true'] { opacity: .22; }
+.dune[data-dim='true'] { opacity: .16; }
 
-.fill { fill: url(#dune-rest); }
-.glow { fill: url(#dune-lit); opacity: 0; transition: opacity .45s ease; }
+.glow { opacity: 0; transition: opacity .5s ease; }
 .dune[data-active='true'] .glow { opacity: 1; }
 
 .crest {
   fill: none;
   stroke: var(--c);
-  stroke-width: 1.3;
+  stroke-width: 1.5;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  opacity: .6;
+  opacity: .85;
   transition: opacity .3s ease, stroke .3s ease;
 }
-.dune[data-active='true'] .crest { opacity: 1; stroke: #ffd0bb; stroke-width: 1.6; }
+.dune[data-active='true'] .crest { opacity: 1; stroke: #ffe0cf; stroke-width: 2; }
 
-.floor {
-  stroke: rgba(242, 236, 219, .07);
-  vector-effect: non-scaling-stroke;
+/* The moon goes and stands over whichever dune is being read. */
+.moon {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: left .9s cubic-bezier(.3, .7, .2, 1), top .9s cubic-bezier(.3, .7, .2, 1);
 }
+.moon i {
+  position: absolute;
+  left: -.6rem;
+  bottom: 1rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 62%, rgba(150, 128, 110, .4) 0 14%, transparent 15%),
+    radial-gradient(circle at 34% 34%, #fffaf0, #f3dfc0 58%, #d9c39c);
+}
+.moon b {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 1.05rem;
+  font-family: var(--font-display);
+  font-size: .98rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #ffe0cf;
+  text-shadow: 0 0 6px #1c1433, 0 0 2px #1c1433;
+}
+.moon[data-late='true'] b { left: auto; right: 1.1rem; }
 
 .rows {
   position: absolute;
@@ -66,45 +100,46 @@
   height: 100%;
   padding-bottom: .1rem;
   color: inherit;
-  font-size: .74rem;
+  font-size: .9rem;
   line-height: 1.1;
   text-align: left;
-  opacity: .6;
+  opacity: .72;
   transition: opacity .25s ease, color .25s ease;
 }
-.rows button span { width: var(--gutter); padding-right: .6rem; }
-.rows button i { font-style: normal; color: var(--color-peri); transform: translateY(-1.2rem); }
+.rows button span { width: var(--gutter); padding-right: .8rem; }
+.rows button i { display: none; }
 .rows button[data-active='true'], .rows button:hover { opacity: 1; color: #ffc3ad; }
 .rows button[data-dim='true'] { opacity: .25; }
 
 .axis {
   display: grid;
-  margin: .5rem 0 0 var(--gutter);
-  font-size: .56rem;
-  line-height: 1.5;
-  color: rgba(242, 236, 219, .45);
+  margin: .7rem calc(var(--edge) * -1) 0 var(--gutter);
+  font-size: .66rem;
+  line-height: 1.6;
+  color: rgba(242, 236, 219, .5);
 }
-.axis b { grid-row: 1; font-family: var(--font-label); font-weight: 400; letter-spacing: .12em; color: rgba(242, 236, 219, .8); white-space: nowrap; }
-.axis span { grid-row: 2; text-align: center; }
+.axis b { grid-row: 1; font-family: var(--font-label); font-weight: 400; letter-spacing: .12em; color: rgba(242, 236, 219, .85); white-space: nowrap; }
+.axis span { grid-row: 2; }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: .4rem 1.4rem;
-  margin: 1.4rem 0 0 var(--gutter);
-  font-size: .78rem;
-  opacity: .85;
+  margin: 1.2rem 0 0 var(--gutter);
+  font-size: .85rem;
+  opacity: .9;
 }
 .legend span { display: inline-flex; align-items: center; gap: .55rem; }
-.legend i { width: 1.4rem; height: 1.5px; background: var(--color-coral); }
+.legend i { width: 1.4rem; height: 2px; background: var(--color-coral); }
 .legend [data-category='volunteer'] i { background: var(--color-gold); }
 .legend [data-category='education'] i { background: var(--color-peri); }
 
 .foot {
-  margin: .9rem 0 0 var(--gutter);
-  font-size: .78rem;
+  max-width: 44rem;
+  margin: .5rem 0 0 var(--gutter);
+  font-size: .85rem;
   line-height: 1.5;
-  opacity: .5;
+  opacity: .62;
 }
 
 /* ---------------------------------------------------------------- the entries */
@@ -113,12 +148,20 @@
   --c: var(--color-coral);
   position: relative;
   width: min(34rem, 88%);
-  padding: clamp(1.5rem, 3vw, 2.2rem);
-  border: 1px solid rgba(242, 236, 219, .13);
+  padding: clamp(1.5rem, 3vw, 2.2rem) clamp(1.5rem, 3vw, 2.2rem) 6.5rem;
+  overflow: hidden;
+  border: 1px solid rgba(242, 236, 219, .1);
   border-radius: 1.2rem;
-  background: rgba(13, 14, 44, .42);
+  background: linear-gradient(to bottom, #211a4a, #3a2560 72%, #553066);
   list-style: none;
 }
+/* Every card is a small night of its own, with dunes at its foot in the colour of its kind. The one being read is lit. */
+.land { position: absolute; inset: auto 0 0; width: 100%; height: 5.4rem; }
+.land path { transition: fill .6s ease; }
+.land path:nth-child(1) { fill: color-mix(in oklab, var(--c) 34%, #3b2458); }
+.land path:nth-child(2) { fill: #281843; }
+.land path:nth-child(3) { fill: #1a1231; }
+.entry[data-active='true'] .land path:nth-child(1) { fill: color-mix(in oklab, var(--c) 88%, #a8466f); }
 .entry[data-category='volunteer'] { --c: var(--color-gold); }
 .entry[data-category='education'] { --c: var(--color-peri); }
 
@@ -126,10 +169,10 @@
 .entry::before {
   content: '';
   position: absolute;
-  top: -1px;
-  left: 1.2rem;
-  right: 1.2rem;
-  height: 1px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
   background: linear-gradient(90deg, var(--c), transparent 70%);
   transform: scaleX(0);
   transform-origin: left;
@@ -190,12 +233,8 @@
 .entry li a { border-bottom: 1px solid var(--c); color: #ffd3c0; }
 .entry li a:hover { color: var(--color-coral); }
 
-@media (min-width: 1000px) {
-  .body { grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); align-items: start; }
-}
-
 @media (max-width: 560px) {
-  .range { --gutter: 5.3rem; }
-  .rows button { font-size: .68rem; }
+  .range { --gutter: 5.6rem; }
+  .rows button { font-size: .74rem; }
   .axis span { display: none; }
 }

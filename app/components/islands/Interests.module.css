@@ -72,6 +72,16 @@
 }
 
 .scene { position: relative; }
+/* The last of the dusk behind the islands, so they hang in a sky and not on a page. */
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: -4rem calc(var(--edge) * -1) 0;
+  background:
+    radial-gradient(38% 24% at 52% 62%, rgba(240, 124, 134, .26), transparent),
+    radial-gradient(48% 42% at 51% 56%, rgba(116, 88, 206, .56), transparent);
+  pointer-events: none;
+}
 
 .frame {
   position: relative;

@@ -1,4 +1,8 @@
 .window {
+  --x: 0;
+  --y: 0;
+  --light: #a58cf0;
+  position: relative;
   display: block;
   width: 100%;
   color: inherit;
@@ -19,6 +23,35 @@
   outline-offset: 9px;
   transition: outline-color .4s ease, outline-offset .5s cubic-bezier(.2, .7, .2, 1);
 }
+/* The thickness of the wall, on the two sides you can see it from. */
+.arch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 12px 10px 22px -8px rgba(5, 5, 28, .85), inset 0 0 0 1px rgba(5, 5, 28, .5);
+  pointer-events: none;
+}
+
+/* The light it lets in, lying across the ground toward you, like the one under the hedge. */
+.spill {
+  position: absolute;
+  top: calc(100% - 4.6rem);
+  left: 0;
+  z-index: -1;
+  width: 170%;
+  height: 11.5rem;
+  clip-path: polygon(0 0, 58.8% 0, 100% 100%, 24% 100%);
+  background: linear-gradient(to bottom, var(--light), transparent 96%);
+  opacity: .24;
+  transition: opacity .6s ease;
+}
+.window:hover .spill, .window[data-open='true'] .spill { opacity: .42; }
+.window[data-scene='signal'] { --light: #a274e6; }
+.window[data-scene='cascade'] { --light: #7d74ff; }
+.window[data-scene='trail'] { --light: #f38469; }
+.window[data-scene='reflection'] { --light: #4f9be0; }
+
 .window:hover .arch, .window:focus-visible .arch { outline-color: var(--color-coral); outline-offset: 13px; }
 .window:focus-visible { outline: none; }
 
@@ -27,11 +60,17 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: transform 1.4s cubic-bezier(.2, .7, .2, 1);
+  transform: translate3d(calc(var(--x) * -2.4%), calc(var(--y) * -1.6%), 0) scale(1.06);
+  transition: transform .9s cubic-bezier(.2, .7, .2, 1);
 }
-.window:hover .painting { transform: scale(1.035); }
 
-.overlay { position: absolute; inset: 0; display: block; }
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: translate3d(calc(var(--x) * -1%), calc(var(--y) * -.7%), 0);
+  transition: transform .9s cubic-bezier(.2, .7, .2, 1);
+}
 .overlay > svg { display: block; width: 100%; height: 100%; }
 .overlay text {
   font-family: var(--font-label);

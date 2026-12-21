@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { awardFilters, awards, modes, type Mode } from '../content'
 import Plate, { Ground } from './Plate'
+import Painting from './Painting'
 import Rail from './Rail'
 import styles from './Wins.module.css'
 
@@ -35,6 +36,8 @@ function Mark({ mode }: { mode: Mode }) {
   )
 }
 
+const places = { broke: 'flagged', built: 'stacked', named: 'given' } as const
+
 export default function Wins() {
   const [filter, setFilter] = useState<Mode | 'all'>('all')
   const shown = awards.filter(award => filter === 'all' || award.mode === filter)
@@ -59,9 +62,12 @@ export default function Wins() {
               {shown.map(award => (
                 <motion.li key={`${award.event}-${award.result}`} className={styles.row} data-mode={award.mode} data-lit={filter !== 'all'}
                   initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4 }}>
-                  <p className={`label ${styles.when}`}><span>{award.date}</span><span>{modes[award.mode]}</span></p>
-                  <Mark mode={award.mode} />
+                  <div className={styles.place}>
+                    <Painting scene={places[award.mode]} variant={awards.indexOf(award)} className={styles.painting} />
+                    <Mark mode={award.mode} />
+                  </div>
                   <div className={styles.what}>
+                    <p className={`label ${styles.when}`}><span>{award.date}</span><span>{modes[award.mode]}</span></p>
                     <h3>{award.result}</h3>
                     <p className={styles.event}>{award.event}</p>
                     <p className={styles.detail}>{award.detail}</p>

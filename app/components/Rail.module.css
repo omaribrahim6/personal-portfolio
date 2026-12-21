@@ -29,8 +29,11 @@
   position: relative;
   display: flex;
   gap: clamp(1rem, 2.4vw, 1.8rem);
-  margin-right: calc(var(--peek) * -1);
-  padding: 0 var(--peek) .4rem 0;
+  /* A margin all round inside the scroller: it crops whatever stands proud of a card, like the frame of an arch. */
+  --room: 1rem;
+  margin: calc(var(--room) * -1) calc(var(--peek) * -1) 0 calc(var(--room) * -1);
+  padding: var(--room) var(--peek) var(--room) var(--room);
+  scroll-padding-left: var(--room);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -44,7 +47,7 @@
 
 .progress {
   height: 1px;
-  margin-top: 1.4rem;
+  margin-top: .8rem;
   background: rgba(242, 236, 219, .14);
 }
 .progress i {

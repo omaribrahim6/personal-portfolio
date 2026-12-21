@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type PointerEvent } from 'react'
 import { ArrowUpRight, RotateCcw } from 'lucide-react'
 import type { Project } from '../content'
 import Painting from './Painting'
@@ -101,13 +101,26 @@ export default function ProjectWindow({ project, index }: { project: Project; in
   const { scene, caption, action } = project.window
   const Overlay = overlays[scene]
 
+  // Looking through an opening: what is behind it shifts as you move across it, the far things less than the near ones.
+  function look(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType === 'touch') return
+    const box = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--x', ((event.clientX - box.left) / box.width * 2 - 1).toFixed(3))
+    event.currentTarget.style.setProperty('--y', ((event.clientY - box.top) / box.height * 2 - 1).toFixed(3))
+  }
+  function lookAway(event: PointerEvent<HTMLButtonElement>) {
+    event.currentTarget.style.setProperty('--x', '0')
+    event.currentTarget.style.setProperty('--y', '0')
+  }
+
   return (
-    <button type="button" className={styles.window} data-open={open} data-scene={scene}
+    <button type="button" className={styles.window} data-open={open} data-scene={scene} onPointerMove={look} onPointerLeave={lookAway}
       aria-label={`${action[open ? 1 : 0]} — ${project.title} interactive illustration`} aria-pressed={open} onClick={() => setOpen(!open)}>
       <span className={styles.arch}>
         <Painting scene={scene} className={styles.painting} />
         <span className={styles.overlay} aria-hidden="true"><Overlay /></span>
       </span>
+      <span className={styles.spill} aria-hidden="true" />
       <span className={`label ${styles.caption}`} aria-hidden="true">
         <span>0{index + 1} / {caption}</span>
         <span className={styles.action}>{action[open ? 1 : 0]}{open ? <RotateCcw size={12} /> : <ArrowUpRight size={13} />}</span>

@@ -63,16 +63,16 @@ export default function Toolkit() {
           </div>
 
           <aside className={styles.receipt} aria-live="polite" aria-label="Where this tool was used">
+            <div className={styles.paper}>
             <p className={`label ${styles.overline}`}><span>receipt</span><span>{current.group}</span></p>
             <h3>{current.name}</h3>
             {current.receipts?.length ? (
               <>
                 <p className={styles.lead}>seen in</p>
-                <ul className={styles.receipts}>
+                <ul key={current.name} className={styles.receipts}>
                   {current.receipts.map(receipt => (
                     <li key={receipt.href + receipt.label}>
-                      <a className="go" href={receipt.href}>{receipt.label}<ArrowUpRight size={13} /></a>
-                      <span>{receipt.note}</span>
+                      <a href={receipt.href}><b>{receipt.label}</b><i aria-hidden="true" /><span>{receipt.note}</span><ArrowUpRight size={13} /></a>
                     </li>
                   ))}
                 </ul>
@@ -80,7 +80,9 @@ export default function Toolkit() {
             ) : (
               <p className={styles.none}>Nothing public to point at yet. Coursework and side work so far — ask me about it.</p>
             )}
+            <p className={styles.total}><span>total</span><span>{current.receipts?.length ?? 0}</span></p>
             <p className={styles.receiptFoot}>{withReceipts} of {all.length} tools point at something you can check.</p>
+            </div>
           </aside>
         </div>
       </Ground>
