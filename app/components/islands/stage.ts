@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { clouds, grass, island, pine, pool, poppies, rng, star, stone, type Air } from './land'
 
 // The islands: one floating island for each interest, and a camera that flies from one to the next.
 // Omar stands on each of them, as a Tripo model baked by scripts/bake-interests.mjs (facing +Z, feet on
@@ -16,10 +18,8 @@ const OUTFITS: Outfit[] = ['hike', 'bike', 'paddle']
 const MODEL_OF: Record<Exclude<IslandId, 'outdoors'>, ModelName> = { competing: 'podium', games: 'games', security: 'security', soccer: 'soccer' }
 const url = (name: ModelName) => `/models/interests/${name}.glb`
 
-// The page under the canvas. Fog fades into it, so far islands sink into the ground colour, not into black.
-const GROUND = '#14153f'
-// Rock: from the band of earth under the meadow down to the tip, lit coral and falling into violet.
-const ROCK_TOP = new THREE.Color('#d9607a'), ROCK_LOW = new THREE.Color('#3a2150'), EARTH = new THREE.Color('#4a2a5c')
+// The dusk behind the canvas. Fog fades into it, so far islands sink into the evening and not into black.
+const DUSK = '#31276a'
 
 // The gap in the vault door on the security island, in the island's own space (he stands at the origin,
 // facing +Z). Gold light comes out of it: the gold inside glows, a lamp sits in the gap, shafts of light
@@ -27,101 +27,17 @@ const ROCK_TOP = new THREE.Color('#d9607a'), ROCK_LOW = new THREE.Color('#3a2150
 const GAP = { at: new THREE.Vector3(.24, .5, -.12), min: new THREE.Vector3(.1, .04, -.45), max: new THREE.Vector3(.46, 1.02, .06) }
 const GOLD = '#ffbf5a'
 
+/** Where the light stands, from whatever it is lighting. */
+const LIGHT = new THREE.Vector3(3, 5, 4)
+
 const SPIN = 1.15 // seconds for a change of clothes
 const TURNS = 4 // full turns in it
 const FLIGHT = 1.7 // seconds between islands
 
+const { lerp } = THREE.MathUtils
 const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
-function rng(seed: number) {
-  let s = seed >>> 0
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0
-    let t = s
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-/**
- * One floating island, cut in facets: a gently domed meadow, a band of earth, and a cone of rock hanging
- * under it. `grass` colours the meadow per facet, so the pitch can have its stripes.
- */
-function island(radius: number, depth: number, seed: number, grass: (x: number, z: number) => THREE.Color) {
-  const rand = rng(seed)
-  const N = 16
-  const ring = (r: number, y: number, jitter: number, shift = 0) => Array.from({ length: N }, (_, i) => {
-    const a = (i + shift) / N * Math.PI * 2
-    const k = r * (1 + (rand() - .5) * jitter)
-    return new THREE.Vector3(Math.cos(a) * k, y + (rand() - .5) * jitter * .4, Math.sin(a) * k)
-  })
-  const rim = ring(radius, 0, .1)
-  const inner = rim.map(p => new THREE.Vector3(p.x * .55, .035, p.z * .55))
-  const centre = new THREE.Vector3(0, .05, 0)
-  const lip = rim.map(p => new THREE.Vector3(p.x * .97, -.13, p.z * .97))
-  const upper = ring(radius * .72, -depth * .38, .22, .5)
-  const lower = ring(radius * .36, -depth * .74, .3)
-  const tip = new THREE.Vector3((rand() - .5) * radius * .3, -depth, (rand() - .5) * radius * .3)
-
-  const positions: number[] = [], colors: number[] = []
-  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, color: THREE.Color) => {
-    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)
-    for (let i = 0; i < 3; i++) colors.push(color.r, color.g, color.b)
-  }
-  const rock = (y: number) => ROCK_LOW.clone().lerp(ROCK_TOP, THREE.MathUtils.clamp(1 + y / depth * 1.1, 0, 1)).multiplyScalar(.82 + rand() * .3)
-  for (let i = 0; i < N; i++) {
-    const j = (i + 1) % N
-    const meadow = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => tri(a, b, c, grass((a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3))
-    meadow(centre, inner[j], inner[i])
-    meadow(inner[i], inner[j], rim[j])
-    meadow(inner[i], rim[j], rim[i])
-    const earth = EARTH.clone().multiplyScalar(.85 + rand() * .3)
-    tri(rim[i], rim[j], lip[j], earth)
-    tri(rim[i], lip[j], lip[i], earth)
-    tri(lip[i], lip[j], upper[i], rock(-depth * .2))
-    tri(lip[j], upper[(i + 1) % N], upper[i], rock(-depth * .2))
-    tri(upper[i], upper[j], lower[i], rock(-depth * .55))
-    tri(upper[j], lower[j], lower[i], rock(-depth * .55))
-    tri(lower[i], lower[j], tip, rock(-depth * .9))
-  }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.computeVertexNormals()
-  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .95 }))
-}
-
-const flat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .9, ...extra })
-
-function pine(height: number, seed: number) {
-  const rand = rng(seed)
-  const group = new THREE.Group()
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.018, .026, height * .3, 5), flat('#3a2430'))
-  trunk.position.y = height * .15
-  group.add(trunk)
-  for (let k = 0; k < 3; k++) {
-    const r = height * (.3 - k * .07), h = height * (.42 - k * .06)
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), flat(k === 2 ? '#3f7766' : '#2c5a50'))
-    cone.position.y = height * (.32 + k * .2) + h / 2 - height * .1
-    cone.rotation.y = rand() * 3
-    group.add(cone)
-  }
-  return group
-}
-
-function puff(seed: number, size: number) {
-  const rand = rng(seed)
-  const group = new THREE.Group()
-  const material = flat('#e6e0f6', { roughness: 1 })
-  for (let i = 0; i < 5; i++) {
-    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(size * (.5 + rand() * .5), 0), material)
-    ball.position.set((i - 2) * size * .7, (rand() - .3) * size * .4, (rand() - .5) * size * .6)
-    ball.rotation.set(rand() * 3, rand() * 3, 0)
-    group.add(ball)
-  }
-  return group
-}
+const plastic = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: .34 })
 
 /** A soft round glow, drawn once, for the flash at the moment he changes. */
 function glowTexture() {
@@ -211,9 +127,19 @@ export class IslandStage {
   readonly ready: Promise<void>
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
+  private key = new THREE.DirectionalLight('#ffd2b0', 2.7)
+  /** The land, still to be made: a piece a frame, so that nobody scrolling past feels it. */
+  private chores: (() => void)[] = []
+  /** Settles once every shader asked for so far has been compiled. */
+  private warming: Promise<unknown> = Promise.resolve()
+  /** The land is made and its shaders are compiled. Nothing is drawn before that. */
+  private standing = false
+  private settled!: () => void
+  private air: Air = { time: { value: 0 }, clear: { value: -1 } }
   private camera = new THREE.PerspectiveCamera(30, 1, .1, 60)
   private isles: Isle[] = []
   private models: Partial<Record<ModelName, Loaded>> = {}
+  private warmed = new Set<ModelName>()
   private loading: Partial<Record<ModelName, Promise<Loaded | null>>> = {}
   private raf = 0
   private last = 0
@@ -229,7 +155,6 @@ export class IslandStage {
   private shown: ModelName | null = null
   private spin: { to: ModelName; t: number; swapped: boolean; turns: number; length: number } | null = null
   private water: THREE.Mesh | null = null
-  private waterBase: Float32Array | null = null
   private waterOn = 0
   private sparkles: THREE.Points
   private flash: THREE.Sprite
@@ -239,14 +164,21 @@ export class IslandStage {
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.scene.fog = new THREE.Fog(GROUND, 9, 26)
+    this.scene.fog = new THREE.Fog(DUSK, 6, 21)
 
-    const sky = new THREE.HemisphereLight('#d6d9ff', '#4a2f78', 1.5)
-    const key = new THREE.DirectionalLight('#ffd6b8', 2.3)
-    key.position.set(3, 5, 4)
-    const rim = new THREE.DirectionalLight('#8e9cee', 1.3)
-    rim.position.set(-4, 2, -3)
-    this.scene.add(sky, key, rim)
+    // The same evening as the paintings: warm from the front right, violet from above, a line of rose from behind.
+    const sky = new THREE.HemisphereLight('#cfd0ff', '#5a2f78', 1.25)
+    this.key.castShadow = true
+    this.key.shadow.mapSize.set(1024, 1024)
+    this.key.shadow.radius = 5
+    this.key.shadow.bias = -.0006
+    this.key.shadow.normalBias = .018
+    Object.assign(this.key.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 2, far: 11 })
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
+    const rim = new THREE.DirectionalLight('#ff8fae', 1.9)
+    rim.position.set(-4, 2.4, -4)
+    this.scene.add(sky, this.key, this.key.target, rim)
 
     this.build()
 
@@ -272,7 +204,8 @@ export class IslandStage {
 
     this.observer = new IntersectionObserver(entries => { this.visible = entries.some(entry => entry.isIntersecting) })
     this.observer.observe(canvas)
-    this.ready = this.show('hike').then(() => {
+    const land = new Promise<void>(resolve => { this.settled = resolve })
+    this.ready = Promise.all([this.show('hike'), land]).then(() => {
       // The rest arrive in the order you are likely to need them.
       void ['bike', 'paddle', 'podium', 'games', 'security', 'soccer'].reduce<Promise<unknown>>((wait, name) => wait.then(() => this.load(name as ModelName)), Promise.resolve())
     })
@@ -280,10 +213,17 @@ export class IslandStage {
   }
 
   private build() {
-    const place = (id: IslandId, at: [number, number, number], radius: number, depth: number, seed: number, grass: (x: number, z: number) => THREE.Color) => {
+    const place = (id: IslandId, at: [number, number, number], radius: number, depth: number, seed: number, bare?: (x: number, z: number) => boolean) => {
       const group = new THREE.Group()
       group.position.set(...at)
-      group.add(island(radius, depth, seed, grass))
+      // Only the first island has a pool to make way for.
+      const air = id === 'outdoors' ? this.air : { ...this.air, clear: { value: -1 } }
+      this.chores.push(
+        () => group.add(island(radius, depth, seed)),
+        () => group.add(grass(radius, seed, 3500, air, bare)),
+        () => group.add(grass(radius, seed, 3500, air, bare, 1)),
+        () => group.add(poppies(radius, seed, 46, air, bare)),
+      )
       const mount = new THREE.Group()
       mount.position.y = .05
       group.add(mount)
@@ -295,58 +235,54 @@ export class IslandStage {
       this.scene.add(group)
       return isle
     }
-    const meadow = (seed: number) => { const rand = rng(seed); return () => new THREE.Color('#5f6ad8').lerp(new THREE.Color('#8e9cee'), rand() * .6) }
-
     // The outdoors: pines, a few stones, and a pool that opens up under him when he takes the board out.
-    const outdoors = place('outdoors', [0, 0, 0], 1.3, 1.25, 11, meadow(12))
+    const outdoors = place('outdoors', [0, 0, 0], 1.3, 1.25, 11)
     ;[[-.92, .38, .62, 1], [-.7, -.62, .48, 2], [.98, -.42, .54, 3], [.55, -.9, .36, 4]].forEach(([x, z, h, s]) => {
       const tree = pine(h, s)
       tree.position.set(x, .02, z)
       outdoors.group.add(tree)
     })
-    ;[[.78, .55, .07], [-.5, .9, .05], [.25, .95, .04]].forEach(([x, z, r], i) => {
-      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), flat('#8f7fb8'))
-      stone.position.set(x, .03, z)
-      stone.rotation.set(i, i * 2, 0)
-      outdoors.group.add(stone)
+    ;[[.8, .56, .1], [.95, .4, .06], [-.5, .92, .06], [.25, .98, .045], [-1.08, -.1, .08]].forEach(([x, z, r], i) => {
+      const rock = stone(r, 90 + i)
+      rock.position.set(x, .02 + r * .3, z)
+      rock.rotation.y = i * 2
+      outdoors.group.add(rock)
     })
-    const pool = new THREE.RingGeometry(.001, .74, 20, 3)
-    pool.rotateX(-Math.PI / 2)
-    this.water = new THREE.Mesh(pool, new THREE.MeshStandardMaterial({ color: '#3f86d8', flatShading: true, roughness: .25, transparent: true, opacity: .94 }))
-    this.waterBase = Float32Array.from(pool.getAttribute('position').array as Float32Array)
+    this.water = pool(.74, this.air)
     this.water.position.y = .06
     this.water.scale.setScalar(.001)
     this.water.visible = false
     outdoors.group.add(this.water)
 
     // Competing: a meadow with a few gold stars turning slowly over it.
-    const competing = place('competing', [5.2, .55, -1.8], 1.2, 1.1, 21, meadow(22))
+    const competing = place('competing', [5.2, .55, -1.8], 1.2, 1.1, 21)
     const stars: THREE.Mesh[] = []
     for (let i = 0; i < 5; i++) {
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(.045 + (i % 2) * .02, 0), flat('#f6b455', { emissive: '#7a4a10', emissiveIntensity: .6, metalness: .3, roughness: .5 }))
-      competing.group.add(star)
-      stars.push(star)
+      const gold = star(.05 + (i % 2) * .02)
+      competing.group.add(gold)
+      stars.push(gold)
     }
-    competing.tick = t => stars.forEach((star, i) => {
+    competing.tick = t => stars.forEach((gold, i) => {
       const a = t * .35 + i / stars.length * Math.PI * 2
-      star.position.set(Math.cos(a) * .95, .9 + Math.sin(t * 1.3 + i) * .08, Math.sin(a) * .55 - .2)
-      star.rotation.y = t * 1.5 + i
+      gold.position.set(Math.cos(a) * .95, .9 + Math.sin(t * 1.3 + i) * .08, Math.sin(a) * .55 - .2)
+      gold.rotation.y = t * 1.5 + i
     })
 
     // Games and security: a baseplate with studs, him on his bricks, and behind him a little house that
     // builds itself brick by brick.
-    const games = place('games', [10.1, -.15, -.6], 1.25, 1.2, 31, meadow(32))
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(1.5, .06, 1.5), flat('#5fa35a'))
+    const games = place('games', [10.1, -.15, -.6], 1.25, 1.2, 31, (x, z) => Math.abs(x) < .8 && Math.abs(z) < .8)
+    const plate = new THREE.Mesh(new RoundedBoxGeometry(1.5, .06, 1.5, 3, .02), plastic('#4f9a58'))
     plate.position.y = .06
     plate.rotation.y = .2
     games.group.add(plate)
-    const studs = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .035, .03, 8), flat('#6db566'), 64)
+    const studs = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .037, .03, 20), plastic('#63b568'), 64)
     const m = new THREE.Matrix4()
     for (let i = 0; i < 64; i++) {
       m.makeTranslation(-.66 + (i % 8) * .19, .105, -.66 + Math.floor(i / 8) * .19)
       studs.setMatrixAt(i, m)
     }
     plate.add(studs)
+    plate.receiveShadow = studs.receiveShadow = studs.castShadow = true
     studs.position.y = -.06
     const colours = ['#d9485a', '#3b6fd4', '#f6b455', '#f2ecdb']
     const bricks: { mesh: THREE.Mesh; at: THREE.Vector3; when: number }[] = []
@@ -355,8 +291,15 @@ export class IslandStage {
       [-.3, 1, -.2, 2], [0, 1, -.2, 2], [.3, 1, -.2, 2], [-.3, 1, .1, 1], [.3, 1, .1, 1],
       [-.15, 2, -.05, 0], [.15, 2, -.05, 0], [0, 3, -.05, 3],
     ]
+    const knob = new THREE.CylinderGeometry(.03, .031, .026, 16)
     layout.forEach(([x, layer, z, c], i) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .21), flat(colours[c]))
+      const mesh = new THREE.Mesh(new RoundedBoxGeometry(.22, .135, .21, 3, .014), plastic(colours[c]))
+      for (const side of [-1, 1]) for (const front of [-1, 1]) {
+        const stud = new THREE.Mesh(knob, mesh.material)
+        stud.position.set(side * .055, .078, front * .052)
+        mesh.add(stud)
+      }
+      mesh.traverse(part => { part.castShadow = part.receiveShadow = true })
       plate.add(mesh)
       bricks.push({ mesh, at: new THREE.Vector3(x * .8 + .38, .1 + layer * .14, z * .8 - .48), when: i * .28 })
     })
@@ -378,28 +321,38 @@ export class IslandStage {
 
     // Soccer: the meadow mown in stripes, with the centre circle and halfway line, and a goal behind him.
     // Security: a vault door standing on the meadow, cracked open, and the light coming out of it.
-    const security = place('security', [15.2, .45, -2.2], 1.25, 1.25, 51, meadow(52))
+    const security = place('security', [15.2, .45, -2.2], 1.25, 1.25, 51)
     this.vault(security)
 
-    const soccer = place('soccer', [20.4, .1, -1.1], 1.3, 1.2, 41, meadow(42))
+    const soccer = place('soccer', [20.4, .1, -1.1], 1.3, 1.2, 41, (x, z) => Math.hypot(x, z) < 1.02)
     const pitch = new THREE.Mesh(new THREE.CircleGeometry(1.16, 40), new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: .95, transparent: true }))
     pitch.rotation.x = -Math.PI / 2
-    pitch.position.y = .056
+    pitch.position.y = .058
+    pitch.receiveShadow = true
     soccer.group.add(pitch)
-    const line = flat('#f2ecdb')
+    const line = new THREE.MeshStandardMaterial({ color: '#f6f1e4', roughness: .4 })
     const goal = new THREE.Group()
-    const post = (w: number, h: number, d: number, x: number, y: number, z: number) => {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), line)
-      bar.position.set(x, y, z)
-      goal.add(bar)
+    const bar = (from: [number, number, number], to: [number, number, number], r = .016) => {
+      const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to)
+      const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(r, a.distanceTo(b), 6, 14), line)
+      mesh.position.copy(a).add(b).multiplyScalar(.5)
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize())
+      mesh.castShadow = true
+      goal.add(mesh)
     }
-    post(.035, .42, .035, -.48, .21, 0)
-    post(.035, .42, .035, .48, .21, 0)
-    post(1, .035, .035, 0, .42, 0)
+    bar([-.48, 0, 0], [-.48, .42, 0])
+    bar([.48, 0, 0], [.48, .42, 0])
+    bar([-.48, .42, 0], [.48, .42, 0])
+    for (const x of [-.48, .48]) { bar([x, .42, 0], [x, .3, -.2], .008); bar([x, .3, -.2], [x, 0, -.24], .008) }
     const net: number[] = []
-    for (let k = 0; k <= 10; k++) net.push(-.48 + k * .096, 0, -.18, -.48 + k * .096, .42, -.18)
-    for (let k = 0; k <= 4; k++) net.push(-.48, k * .105, -.18, .48, k * .105, -.18)
-    for (let k = 0; k <= 4; k++) net.push(-.48, k * .105, 0, -.48, k * .105, -.18, .48, k * .105, 0, .48, k * .105, -.18)
+    // The net hangs from the bar, back over the stanchions and down, sagging a little between them.
+    const hang = (u: number, v: number) => {
+      const y = v < .4 ? lerp(.42, .3, v / .4) : lerp(.3, 0, (v - .4) / .6), z = v < .4 ? -.2 * v / .4 : lerp(-.2, -.24, (v - .4) / .6)
+      const sag = Math.sin(Math.PI * u) * Math.sin(Math.PI * v) * .035
+      return [lerp(-.48, .48, u), y - sag * .5, z - sag]
+    }
+    for (let i = 0; i <= 24; i++) for (let k = 0; k < 12; k++) net.push(...hang(i / 24, k / 12), ...hang(i / 24, (k + 1) / 12))
+    for (let k = 1; k <= 12; k++) for (let i = 0; i < 24; i++) net.push(...hang(i / 24, k / 12), ...hang((i + 1) / 24, k / 12))
     const netGeometry = new THREE.BufferGeometry()
     netGeometry.setAttribute('position', new THREE.Float32BufferAttribute(net, 3))
     goal.add(new THREE.LineSegments(netGeometry, new THREE.LineBasicMaterial({ color: '#d6d4f2', transparent: true, opacity: .55 })))
@@ -409,16 +362,28 @@ export class IslandStage {
     // Far islands and loose cloud, for depth. They are scenery: nothing stands on them.
     const rand = rng(51)
     for (let i = 0; i < 11; i++) {
-      const far = island(.5 + rand() * .7, .6 + rand() * .6, 60 + i, meadow(70 + i))
-      far.position.set(-4 + i * 2.6 + rand(), -1.2 + rand() * 3.2, -8 - rand() * 8)
-      far.rotation.y = rand() * 6
-      this.scene.add(far)
+      const wide = .5 + rand() * .7, deep = .6 + rand() * .6, at = [-4 + i * 2.6 + rand(), -1.2 + rand() * 3.2, -8 - rand() * 8] as const, turn = rand() * 6
+      const trees = [0, 1].map(() => [(rand() - .5) * wide, .3 + rand() * .25, (rand() - .5) * wide])
+      this.chores.push(() => {
+        const far = island(wide, deep, 60 + i, 60)
+        trees.forEach(([x, height, z], k) => {
+          const tree = pine(height, 140 + i * 2 + k)
+          tree.position.set(x, 0, z)
+          far.add(tree)
+        })
+        far.position.set(...at)
+        far.rotation.y = turn
+        this.scene.add(far)
+      })
     }
-    for (let i = 0; i < 18; i++) {
-      const cloud = puff(80 + i, .22 + rand() * .3)
-      cloud.position.set(-3 + i * 1.45 + rand(), -1.7 - rand() * 1.4, -1 - rand() * 6)
-      this.scene.add(cloud)
-    }
+    this.chores.push(() => {
+      const puff = clouds()
+      for (let i = 0; i < 16; i++) {
+        const cloud = puff(80 + i, .22 + rand() * .3)
+        cloud.position.set(-3 + i * 1.45 + rand(), -1.7 - rand() * 1.4, -1 - rand() * 6)
+        this.scene.add(cloud)
+      }
+    })
   }
 
   /** The light out of the vault: a lamp in the gap, shafts across the grass, a pool on the ground and motes. */
@@ -498,6 +463,7 @@ export class IslandStage {
       if (this.disposed) return null
       const meshes: THREE.Mesh[] = []
       gltf.scene.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh) })
+      for (const mesh of meshes) mesh.castShadow = mesh.receiveShadow = true
       if (name === 'security') meshes.forEach(mesh => this.gild(mesh))
       // A few faint copies trailing behind, shown only while he spins: the blur.
       const ghosts = new THREE.Group()
@@ -511,6 +477,7 @@ export class IslandStage {
           material.depthWrite = false
           material.opacity = 0
           mesh.material = material
+          mesh.castShadow = false
         })
         ghosts.add(ghost)
       }
@@ -526,6 +493,11 @@ export class IslandStage {
   private async show(name: ModelName) {
     const model = await this.load(name)
     if (!model || this.disposed) return
+    if (!this.warmed.has(name)) {
+      await Promise.all([this.warm(model.root), this.warm(model.ghosts)])
+      this.warmed.add(name)
+      if (this.disposed) return
+    }
     const isle = this.isles[OUTFITS.includes(name as Outfit) ? 0 : ORDER.indexOf(name === 'podium' ? 'competing' : name as IslandId)]
     if (OUTFITS.includes(name as Outfit)) {
       for (const other of OUTFITS) if (other !== name && this.models[other]) { this.models[other]!.root.removeFromParent(); this.models[other]!.ghosts.removeFromParent() }
@@ -590,12 +562,24 @@ export class IslandStage {
     this.camera.updateProjectionMatrix()
   }
 
+  /** Have the shaders for something compiled in the background, so that first drawing it does not stop the page. */
+  private warm(object: THREE.Object3D) {
+    const job = this.renderer.compileAsync(object, this.camera, this.scene)
+    this.warming = Promise.all([this.warming, job])
+    return job
+  }
+
   private start() {
     const tick = (now: number) => {
       this.raf = requestAnimationFrame(tick)
       const dt = Math.min(.05, (now - this.last) / 1000 || 0)
       this.last = now
-      if (!this.visible || document.hidden) return
+      const chore = this.chores.shift()
+      if (chore) {
+        chore()
+        if (!this.chores.length) void this.warm(this.scene).then(() => { this.standing = true; this.settled() })
+      }
+      if (!this.standing || !this.visible || document.hidden) return
       this.update(dt)
       this.renderer.render(this.scene, this.camera)
     }
@@ -627,13 +611,16 @@ export class IslandStage {
       this.look.copy(isle.view.look).add(bob)
     }
     this.camera.lookAt(this.look)
+    // The light travels too: its shadows are only worked out round the island you are at.
+    this.key.target.position.copy(this.look)
+    this.key.position.copy(this.look).add(LIGHT)
+    this.air.time.value = still ? 2 : t
 
     // He turns a little this way and that while he stands there.
     for (const each of this.isles) if (!this.spin || each !== isle) each.mount.rotation.y = still ? 0 : Math.sin(t * .5 + each.phase) * .22
 
     this.updateSpin(dt)
-    this.updateWater(t, dt)
-
+    this.updateWater(dt)
   }
 
   private updateSpin(dt: number) {
@@ -705,28 +692,26 @@ export class IslandStage {
   }
 
   /** The pool on the first island: there while he has the board out, rippling, gone when he puts it away. */
-  private updateWater(t: number, dt: number) {
+  private updateWater(dt: number) {
     const water = this.water
-    if (!water || !this.waterBase) return
+    if (!water) return
     const wanted = this.shown === 'paddle' ? 1 : 0
     const rate = this.reduced ? 1 : Math.min(1, dt * 3.2)
     this.waterOn += (wanted - this.waterOn) * rate
     water.visible = this.waterOn > .01
-    if (!water.visible) return
     water.scale.setScalar(Math.max(.001, this.waterOn))
-    const position = water.geometry.getAttribute('position') as THREE.BufferAttribute
-    for (let i = 0; i < position.count; i++) {
-      const x = this.waterBase[i * 3], z = this.waterBase[i * 3 + 2]
-      const edge = Math.hypot(x, z) / .74
-      position.setY(i, this.reduced ? 0 : (Math.sin(x * 9 + t * 2.2) + Math.cos(z * 8 - t * 1.7)) * .012 * (1 - edge * .6))
-    }
-    position.needsUpdate = true
+    this.air.clear.value = water.visible ? this.waterOn * .74 : -1
   }
 
   dispose() {
     this.disposed = true
     cancelAnimationFrame(this.raf)
     this.observer.disconnect()
+    // Three.js keeps asking after shaders it is still compiling, so they are left to finish first.
+    void this.warming.then(() => this.clear())
+  }
+
+  private clear() {
     this.scene.traverse(node => {
       const mesh = node as THREE.Mesh
       if (!mesh.isMesh && !(node as THREE.Points).isPoints && !(node as THREE.Sprite).isSprite) return
@@ -744,6 +729,7 @@ export class IslandStage {
       ;(mesh.material as THREE.MeshStandardMaterial).map?.dispose()
       ;(mesh.material as THREE.MeshStandardMaterial).dispose()
     })
+    this.key.dispose()
     this.renderer.dispose()
   }
 }
