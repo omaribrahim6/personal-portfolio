@@ -201,6 +201,25 @@ export const modes: Record<Mode, string> = { built: 'built it', broke: 'broke it
 
 export const awards: Award[] = [
   {
+    result: 'Best App Upgrade', event: 'BYOB: Build Yourself on Base44', date: 'Nov 2026', mode: 'built',
+    detail: 'Built Brighterspace, a course assistant for university students, in two hours with a team of two and six AI agents.',
+    project: { label: 'see the code · Brighterspace', href: 'https://github.com/omaribrahim6/brighterspace' },
+  },
+  {
+    result: '1st Place', event: 'BSides Ottawa 2026 CTF', date: 'Nov 2026', mode: 'broke',
+    detail: 'Won with C3SA Dragonforce, a team of 16, against about 300 hackers. We took 155 of 159 flags, with our AI agents sharing one board I built.',
+  },
+  {
+    result: 'Best Use of Solana & Best Use of Capital One’s Nessie API', event: 'HackUMass XIV', date: 'Nov 2026', mode: 'built',
+    detail: 'Two prizes for OpenCare, built with a team of four: a kiosk where a patient taps a card, has their medical bill explained, and can ask a community fund for help paying it.',
+    project: { label: 'see the code · OpenCare', href: 'https://github.com/omaribrahim6/OpenCare' },
+  },
+  {
+    result: 'Winner', event: 'HackPSU Fall 2026', date: 'Oct 2026', mode: 'built',
+    detail: 'Built Litmus with a team of three — git for lab research, where a bench station records each experiment as it happens and shows what changed between runs.',
+    project: { label: 'see the code · Litmus', href: 'https://github.com/omaribrahim6/litmus' },
+  },
+  {
     result: 'Winner', event: 'Hack the Hill III', date: 'Sep 2026', mode: 'built',
     detail: 'Built Mamdani with a team of four — a 3D inspector residents talk to, who turns a photo of a pothole into a work order the city can act on.',
     project: { label: 'see the build · Mamdani', href: '#project-0' },

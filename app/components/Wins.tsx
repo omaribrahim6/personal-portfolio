@@ -113,7 +113,7 @@ export default function Wins() {
                 </motion.li>
               ))}
           </Rail>
-          <p className={`label ${styles.count}`}>{shown.length} of {awards.length} · Feb – Sep 2026</p>
+          <p className={`label ${styles.count}`}>{shown.length} of {awards.length} · Feb – Nov 2026</p>
         </div>
       </Ground>
     </section>
