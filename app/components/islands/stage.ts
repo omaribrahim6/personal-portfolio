@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { clouds, grass, island, pine, pool, poppies, rng, star, stone, type Air } from './land'
+import { clouds, drift, grass, island, pine, pool, poppies, rng, star, stone, type Air } from './land'
 
 // The islands: one floating island for each interest, and a camera that flies from one to the next.
 // Omar stands on each of them, as a Tripo model baked by scripts/bake-interests.mjs (facing +Z, feet on
@@ -10,11 +10,11 @@ import { clouds, grass, island, pine, pool, poppies, rng, star, stone, type Air 
 // place that imports three, and it is loaded on demand.
 
 export type IslandId = 'outdoors' | 'competing' | 'games' | 'security' | 'soccer'
-export type Outfit = 'hike' | 'bike' | 'paddle'
+export type Outfit = 'hike' | 'ski' | 'paddle'
 type ModelName = Outfit | 'podium' | 'games' | 'security' | 'soccer'
 
 const ORDER: IslandId[] = ['outdoors', 'competing', 'games', 'security', 'soccer']
-const OUTFITS: Outfit[] = ['hike', 'bike', 'paddle']
+const OUTFITS: Outfit[] = ['hike', 'ski', 'paddle']
 const MODEL_OF: Record<Exclude<IslandId, 'outdoors'>, ModelName> = { competing: 'podium', games: 'games', security: 'security', soccer: 'soccer' }
 const url = (name: ModelName) => `/models/interests/${name}.glb`
 
@@ -30,6 +30,7 @@ const GOLD = '#ffbf5a'
 /** Where the light stands, from whatever it is lighting. */
 const LIGHT = new THREE.Vector3(3, 5, 4)
 
+const GROUND = .74 // how far the pool and the snow reach
 const SPIN = 1.15 // seconds for a change of clothes
 const TURNS = 4 // full turns in it
 const FLIGHT = 1.7 // seconds between islands
@@ -154,8 +155,8 @@ export class IslandStage {
   private outfit: Outfit = 'hike'
   private shown: ModelName | null = null
   private spin: { to: ModelName; t: number; swapped: boolean; turns: number; length: number } | null = null
-  private water: THREE.Mesh | null = null
-  private waterOn = 0
+  /** What opens up under him on the first island, and how far open each is: water for the board, snow for the skis. */
+  private grounds: { mesh: THREE.Mesh; outfit: Outfit; on: number }[] = []
   private sparkles: THREE.Points
   private flash: THREE.Sprite
   private gold = { value: 1 }
@@ -207,7 +208,7 @@ export class IslandStage {
     const land = new Promise<void>(resolve => { this.settled = resolve })
     this.ready = Promise.all([this.show('hike'), land]).then(() => {
       // The rest arrive in the order you are likely to need them.
-      void ['bike', 'paddle', 'podium', 'games', 'security', 'soccer'].reduce<Promise<unknown>>((wait, name) => wait.then(() => this.load(name as ModelName)), Promise.resolve())
+      void ['ski', 'paddle', 'podium', 'games', 'security', 'soccer'].reduce<Promise<unknown>>((wait, name) => wait.then(() => this.load(name as ModelName)), Promise.resolve())
     })
     this.start()
   }
@@ -235,7 +236,7 @@ export class IslandStage {
       this.scene.add(group)
       return isle
     }
-    // The outdoors: pines, a few stones, and a pool that opens up under him when he takes the board out.
+    // The outdoors: pines, a few stones, and the ground he needs under him: a pool for the board, snow for the skis.
     const outdoors = place('outdoors', [0, 0, 0], 1.3, 1.25, 11)
     ;[[-.92, .38, .62, 1], [-.7, -.62, .48, 2], [.98, -.42, .54, 3], [.55, -.9, .36, 4]].forEach(([x, z, h, s]) => {
       const tree = pine(h, s)
@@ -248,11 +249,15 @@ export class IslandStage {
       rock.rotation.y = i * 2
       outdoors.group.add(rock)
     })
-    this.water = pool(.74, this.air)
-    this.water.position.y = .06
-    this.water.scale.setScalar(.001)
-    this.water.visible = false
-    outdoors.group.add(this.water)
+    const open = (outfit: Outfit, mesh: THREE.Mesh, y: number) => {
+      mesh.position.y = y
+      mesh.scale.setScalar(.001)
+      mesh.visible = false
+      outdoors.group.add(mesh)
+      this.grounds.push({ mesh, outfit, on: 0 })
+    }
+    open('paddle', pool(GROUND, this.air), .06)
+    open('ski', drift(GROUND + .05, 17), .05)
 
     // Competing: a meadow with a few gold stars turning slowly over it.
     const competing = place('competing', [5.2, .55, -1.8], 1.2, 1.1, 21)
@@ -620,7 +625,7 @@ export class IslandStage {
     for (const each of this.isles) if (!this.spin || each !== isle) each.mount.rotation.y = still ? 0 : Math.sin(t * .5 + each.phase) * .22
 
     this.updateSpin(dt)
-    this.updateWater(dt)
+    this.updateGround(dt)
   }
 
   private updateSpin(dt: number) {
@@ -691,16 +696,17 @@ export class IslandStage {
     }
   }
 
-  /** The pool on the first island: there while he has the board out, rippling, gone when he puts it away. */
-  private updateWater(dt: number) {
-    const water = this.water
-    if (!water) return
-    const wanted = this.shown === 'paddle' ? 1 : 0
+  /** Water or snow on the first island: there while he is dressed for it, gone when he changes. */
+  private updateGround(dt: number) {
     const rate = this.reduced ? 1 : Math.min(1, dt * 3.2)
-    this.waterOn += (wanted - this.waterOn) * rate
-    water.visible = this.waterOn > .01
-    water.scale.setScalar(Math.max(.001, this.waterOn))
-    this.air.clear.value = water.visible ? this.waterOn * .74 : -1
+    let widest = 0
+    for (const ground of this.grounds) {
+      ground.on += ((this.shown === ground.outfit ? 1 : 0) - ground.on) * rate
+      ground.mesh.visible = ground.on > .01
+      ground.mesh.scale.setScalar(Math.max(.001, ground.on))
+      if (ground.mesh.visible) widest = Math.max(widest, ground.on)
+    }
+    this.air.clear.value = widest ? widest * GROUND : -1
   }
 
   dispose() {

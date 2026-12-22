@@ -10,17 +10,17 @@ import type { IslandStage, Outfit } from './stage'
 import styles from './Interests.module.css'
 
 // Off the clock: one floating island for each interest, and the camera flies between them. On the first
-// island he changes outfit (hike, bike, paddle) with a spin. The islands move on by themselves while the
+// island he changes outfit (hike, ski, paddle) with a spin. The islands move on by themselves while the
 // section is in view, and stop while you are pointing at or tabbing through them, or if you pause them.
 // Without WebGL, a picture of each one stands in.
 
 const OUTFIT_TIME = 3400 // ms in each outfit on the first island
 const ISLAND_TIME = 7500 // ms on every other island
-const PRINTS = 4 // prints laid out at once; the rest are a click away
-const TILT = [-5, 4, -2.5, 3]
+const PRINTS = 5 // prints laid out at once; the rest are a click away
+const TILT = [-5, 4, -2.5, 3, 2.5]
 const dwell = (interest: Interest) => interest.outfits ? interest.outfits.length * OUTFIT_TIME : ISLAND_TIME
 const POSTERS: Record<string, string> = {
-  hike: '/interests/posters/hike.webp', bike: '/interests/posters/bike.webp', paddle: '/interests/posters/paddle.webp',
+  hike: '/interests/posters/hike.webp', ski: '/interests/posters/ski.webp', paddle: '/interests/posters/paddle.webp',
   competing: '/interests/posters/podium.webp', games: '/interests/posters/games.webp', security: '/interests/posters/security.webp', soccer: '/interests/posters/soccer.webp',
 }
 

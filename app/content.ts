@@ -266,7 +266,7 @@ export type Interest = {
   figure?: string
   body: string
   /** Where one island holds several things, he changes into each in turn. */
-  outfits?: { id: 'hike' | 'bike' | 'paddle'; label: string }[]
+  outfits?: { id: 'hike' | 'ski' | 'paddle'; label: string }[]
   links?: { label: string; href: string }[]
   photos: Photo[]
 }
@@ -276,10 +276,15 @@ export const interests: Interest[] = [
   {
     id: 'outdoors',
     title: 'The outdoors',
-    kicker: 'on foot, on two wheels, on the water',
-    body: 'When the laptop closes I go outside. I hike, I ride trails on a mountain bike, and I get out on the water on a paddleboard or in a kayak.',
-    outfits: [{ id: 'hike', label: 'Hiking' }, { id: 'bike', label: 'Biking' }, { id: 'paddle', label: 'Paddleboarding' }],
+    kicker: 'on foot, on skis, on the water',
+    body: 'When the laptop closes I go outside. I hike, I ski, and I get out on the water on a paddleboard or in a kayak.',
+    outfits: [{ id: 'hike', label: 'Hiking' }, { id: 'ski', label: 'Skiing' }, { id: 'paddle', label: 'Paddleboarding' }],
     photos: [
+      { src: '/interests/outdoors/hike-peak.webp', ratio: 3 / 4, with: 'hike', caption: 'under the peak', alt: 'Me in a patterned sweater, holding my backpack straps, a huge forested peak filling the sky behind me.' },
+      { src: '/interests/outdoors/hike-loot.webp', ratio: 3 / 4, with: 'hike', caption: 'lost my loot', alt: 'Me flat on my back in a frosty clearing under a snowy mountain, pixel-art Minecraft items drawn in all around me: a diamond sword, apples, emeralds and gold.' },
+      { src: '/interests/outdoors/hike-slab.webp', ratio: 16 / 9, with: 'hike', caption: 'the crew behind me', alt: 'A selfie on a wide rock slab, friends with trekking poles crossing it behind me and mountains beyond them.' },
+      { src: '/interests/outdoors/hike-gloves.webp', ratio: 3 / 4, with: 'hike', caption: 'a cold start', alt: 'Me in a white fleece pulling my gloves on, frost on the grass and the first sun on the mountain behind me.' },
+      { src: '/interests/outdoors/hike-river.webp', ratio: 16 / 9, with: 'hike', caption: 'by the river', alt: 'A selfie in a black beanie beside a shallow river, frosted grass and mountains behind me.' },
       { src: '/interests/outdoors/summit.webp', ratio: 3 / 4, with: 'hike', caption: 'at the lookout', alt: 'Me smiling on a granite ledge with forested mountains rolling away behind me.' },
       { src: '/interests/outdoors/mountain.webp', ratio: 3 / 4, with: 'hike', caption: 'with a walking stick', alt: 'Me standing on a dirt clearing holding a wooden walking stick, a big forested mountain behind me.' },
       { src: '/interests/outdoors/via-ferrata.webp', ratio: 4 / 3, with: 'hike', caption: 'via ferrata', alt: 'Me in a climbing helmet and harness, clipped to the cable on a rock ledge, arms out over a valley of autumn forest.' },
@@ -287,9 +292,11 @@ export const interests: Interest[] = [
       { src: '/interests/outdoors/summit-rest.webp', ratio: 3 / 4, with: 'hike', caption: 'catching my breath', alt: 'Me sitting on a boulder near the top, looking out over the valley below.' },
       { src: '/interests/outdoors/trailhead.webp', ratio: 3 / 4, with: 'hike', caption: 'heading in', alt: 'Two friends walking ahead of me down a rocky trail toward a mountain, under a big sky.' },
       { src: '/interests/outdoors/valley.webp', ratio: 3 / 4, with: 'hike', caption: 'the view from up there', alt: 'Layers of blue mountain ridges fading into haze beyond a steep valley.' },
-      { src: '/interests/outdoors/trail.webp', ratio: 3 / 4, with: 'bike', caption: 'down the trail', alt: 'My handlebars, riding fast down a dirt trail through a tunnel of green trees.' },
-      { src: '/interests/outdoors/bike-lake.webp', ratio: 3 / 4, with: 'bike', caption: 'a stop by the water', alt: 'My mountain bike leaning on a bench at the edge of a wide lake.' },
-      { src: '/interests/outdoors/trail-2.webp', ratio: 3 / 4, with: 'bike', caption: 'same trail, later', alt: 'My handlebars on a forest trail, long shadows across the dirt.' },
+      { src: '/interests/outdoors/ski-lift-selfie.webp', ratio: 3 / 4, with: 'ski', caption: 'on the way up', alt: 'A chairlift selfie in a helmet and mirrored blue goggles, the slope and the lift reflected in the lens.' },
+      { src: '/interests/outdoors/ski-tips.webp', ratio: 3 / 4, with: 'ski', caption: 'looking down', alt: 'My white skis hanging from the chairlift, its shadow on the snow far below.' },
+      { src: '/interests/outdoors/ski-chairs.webp', ratio: 3 / 4, with: 'ski', caption: 'last light', alt: 'Chairlifts climbing over snow turned pink and gold by a low sun.' },
+      { src: '/interests/outdoors/ski-sunset.webp', ratio: 3 / 4, with: 'ski', caption: 'sundown', alt: 'A skier in a helmet and goggles at the top of a run, an orange sunset over the hills behind.' },
+      { src: '/interests/outdoors/ski-dusk.webp', ratio: 3 / 4, with: 'ski', caption: 'one more run', alt: 'A skier in a helmet, goggles and a dark down jacket on the slope at dusk, the sky pink over the hills.' },
       { src: '/interests/outdoors/paddleboard.webp', ratio: 3 / 4, with: 'paddle', caption: 'out at sunset', alt: 'The nose of my paddleboard on the water at sunset, my shoes strapped to the deck.' },
       { src: '/interests/outdoors/paddle-blue.webp', ratio: 3 / 4, with: 'paddle', caption: 'choppy day', alt: 'A blue paddleboard on choppy water, heading for a tree-lined shore.' },
       { src: '/interests/outdoors/kayak.webp', ratio: 3 / 4, with: 'paddle', caption: 'in the kayak', alt: 'From my kayak, a friend paddling ahead toward the sun breaking under the clouds.' },
@@ -305,13 +312,16 @@ export const interests: Interest[] = [
     body: `${competitions.length} hackathons and CTFs, and I came away with something from every one of them: a first place, a track win, or the most flags on the board. Give me a clock, a problem and a room full of people trying to get there first.`,
     links: [{ label: 'See the wins', href: '#awards' }],
     photos: [
+      { src: '/interests/competing/hackpsu-litmus.webp', ratio: 3 / 4, caption: 'HackPSU', alt: 'My team of three behind our lab bench at HackPSU: a Raspberry Pi, a clear box with a camera on it, and Litmus running on my laptop.' },
       { src: '/interests/competing/hack-the-hill.webp', ratio: 4 / 3, caption: 'Hack the Hill · Mamdani', alt: 'My team of four at our table with Mamdani running on every laptop, holding team number 45.' },
       { src: '/interests/competing/genai-genesis.webp', ratio: 4 / 3, caption: 'GenAI Genesis · track win', alt: 'My team of four holding our prize keyboards in front of the GenAI Genesis 2026 banner.' },
+      { src: '/interests/competing/hackpsu-prize.webp', ratio: 3 / 2, caption: 'HackPSU · Litmus wins', alt: 'My team on stage at HackPSU holding our prizes, next to someone from Major League Hacking.' },
       { src: '/interests/competing/astralis.webp', ratio: 3 / 2, caption: 'uOttawa CTF · 1st', alt: 'Team Astralis, six of us, in front of the projected team page: 1st place, 1700 points.' },
       { src: '/interests/competing/uocybersec-scoreboard.webp', ratio: 4 / 3, caption: 'the final scoreboard', alt: 'The uOttawa Cybersecurity Club CTF scoreboard on my laptop, Astralis first with 1700.' },
       { src: '/interests/competing/whiteboard.webp', ratio: 4 / 3, caption: 'planning Mamdani', alt: 'Me at a whiteboard sketching the Mamdani pipeline: input, Gemini, a Postgres database and the city dashboard.' },
       { src: '/interests/competing/hack-the-future.webp', ratio: 4 / 3, caption: 'Hack the Future · 2nd', alt: 'Everyone at the Hack the Future hackathon, run by the uOttawa and Carleton MSAs, in front of the title slide.' },
       { src: '/interests/competing/builder-sundays.webp', ratio: 3 / 4, caption: 'QueryForge, mid-build', alt: 'My laptop and iPad on a table at Shopify Builder Sundays, with code on one screen and the QueryForge architecture on the other.' },
+      { src: '/interests/competing/hackpsu-build.webp', ratio: 3 / 4, caption: 'Litmus, mid-build', alt: 'A table covered in sensors, wires and chips next to my laptop, late in the evening at HackPSU.' },
       { src: '/interests/competing/clascade-build.webp', ratio: 3 / 4, caption: 'build day', alt: 'My laptop open at a table with friends working across from me.' },
       { src: '/interests/competing/redshifted-mentor.webp', ratio: 3 / 4, caption: 'mentor at Redshifted', alt: 'My mentor badge from the Redshifted Catalyst hackathon on a blue lanyard.' },
     ],

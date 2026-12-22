@@ -261,6 +261,7 @@
   .print[data-slot='1'] { left: 0; top: 2%; }
   .print[data-slot='2'] { right: 2%; top: 40%; }
   .print[data-slot='3'] { left: -2%; top: 44%; }
+  .print[data-slot='4'] { right: 17%; top: -3%; }
   .more { position: absolute; left: 2%; bottom: 8%; pointer-events: auto; background: rgba(20, 21, 63, .55); backdrop-filter: blur(6px); }
 }
 

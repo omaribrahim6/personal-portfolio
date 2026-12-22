@@ -2,6 +2,8 @@
 //
 //   node scripts/bake-interests.mjs
 //
+// (The skiing one is not from Tripo: scripts/make-skier.mjs makes it from the hiking one, before this.)
+//
 // Reads  .data/tripo/interests/<name>.glb
 // Writes public/models/interests/<name>.glb
 //
@@ -25,7 +27,7 @@ const TARGET = 'public/models/interests'
 // bodies, because he changes from one into the next in front of you.
 const MODELS = {
   hike: .92,
-  bike: 1.15,
+  ski: .9,
   paddle: 1.15,
   podium: 1,
   soccer: 1.17,

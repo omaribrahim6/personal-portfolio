@@ -322,6 +322,32 @@ export function pool(radius: number, air: Air) {
   return mesh
 }
 
+/** Fresh snow: soft humps, blue in the hollows, a ragged edge that lies on the grass, and the two tracks he came in on. */
+export function drift(radius: number, seed: number) {
+  const around = 120, out = 44, positions: number[] = [], colors: number[] = [], index: number[] = []
+  const low = new THREE.Color('#8f8fdc'), high = new THREE.Color('#fdf8ff')
+  for (let k = 0; k <= out; k++) for (let i = 0; i < around; i++) {
+    const a = i / around * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), t = k / out
+    const r = radius * t * (.93 + .16 * (noise(c * 2.2 + seed, s * 2.2, 1) - .5) + .07 * (noise(c * 7 + seed, s * 7, 4) - .5)), x = c * r, z = s * r
+    // The tracks run away behind him, curving with the turn, the way his skis point.
+    const back = (x * .5 - z * .87), side = x * .87 + z * .5 - back * back * .35
+    const track = back > .1 ? Math.max(...[-.09, .09].map(at => 1 - smoothstep(Math.abs(side - at), .012, .034))) * smoothstep(back, .1, .25) : 0
+    const hump = (noise(x * 4 + seed, 0, z * 4) - .5) * .05 * smoothstep(r / radius, .2, .7) + (noise(x * 13, seed, z * 13) - .5) * .008
+    const y = .012 + Math.max(hump, -.006) + .02 * smoothstep(t, .5, .85) - .075 * Math.pow(smoothstep(t, .86, 1), 2) - track * .01
+    positions.push(x, y, z)
+    low.clone().lerp(high, clamp(.78 + hump * 9 - track * .6 - smoothstep(t, .92, 1) * .35 + (noise(x * 30, seed, z * 30) - .5) * .12, 0, 1)).toArray(colors, colors.length)
+    if (k < out) { const p = k * around + i, q = k * around + (i + 1) % around; index.push(p, q, p + around, q, q + around, p + around) }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  const mesh = new THREE.Mesh(geometry, painted(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, emissive: '#5c5cb8', emissiveIntensity: .16 }), 120, .12))
+  mesh.receiveShadow = true
+  return mesh
+}
+
 /** A five-pointed star, cut thick and bevelled. */
 export function star(size: number) {
   const shape = new THREE.Shape()
