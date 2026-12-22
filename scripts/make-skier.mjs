@@ -13,124 +13,18 @@
 //      skis and poles. It is painted from a strip of swatches added under his own texture.
 //
 // Units: he is 1 tall, standing on y = 0, facing +Z. His left is +X.
-import { readFileSync, writeFileSync } from 'node:fs'
-import sharp from 'sharp'
 import * as THREE from 'three'
+import { arms, clamp, colourAt, colours, FORWARD, isHead, isSkin, isTrainer, lerp, loft, matrix, parts, points, rad, raw, REST, skeleton, smoothstep, swing, turn, UP, V, weld } from './figure.mjs'
 
-const DIR = '.data/tripo/interests'
-const V = (x, y, z) => new THREE.Vector3(x, y, z)
-const UP = V(0, 1, 0), FORWARD = V(0, 0, 1)
-const rad = THREE.MathUtils.degToRad
-const { smoothstep, lerp, clamp } = THREE.MathUtils
-const turn = (x, y, z, order = 'YXZ') => new THREE.Quaternion().setFromEuler(new THREE.Euler(rad(x), rad(y), rad(z), order))
+/* ------------------------------------------------------------------ 1. the turn */
 
-/* ------------------------------------------------------------------ the hiking model */
-
-const file = readFileSync(`${DIR}/hike.glb`)
-const jsonLength = file.readUInt32LE(12)
-const json = JSON.parse(file.subarray(20, 20 + jsonLength).toString())
-const bin = new Uint8Array(file.subarray(28 + jsonLength)).slice()
-const accessor = (index, Type, size) => {
-  const a = json.accessors[index], view = json.bufferViews[a.bufferView]
-  return new Type(bin.buffer, (view.byteOffset ?? 0) + (a.byteOffset ?? 0), a.count * size)
-}
-const { attributes, indices } = json.meshes[0].primitives[0]
-const raw = { p: accessor(attributes.POSITION, Float32Array, 3), n: accessor(attributes.NORMAL, Float32Array, 3), uv: accessor(attributes.TEXCOORD_0, Float32Array, 2), index: accessor(indices, Uint32Array, 1) }
-const count = raw.p.length / 3
-// Tripo's models face +X and are centred; this one is turned to face +Z and stood on the ground.
-const points = Array.from({ length: count }, (_, i) => V(-raw.p[i * 3 + 2], raw.p[i * 3 + 1] + .5, raw.p[i * 3]))
-const normals = Array.from({ length: count }, (_, i) => V(-raw.n[i * 3 + 2], raw.n[i * 3 + 1], raw.n[i * 3]))
-
-const picture = json.bufferViews[json.images[0].bufferView]
-const texture = Buffer.from(bin.subarray(picture.byteOffset ?? 0, (picture.byteOffset ?? 0) + picture.byteLength))
-const { data: pixels, info } = await sharp(texture).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-const colourAt = (u, v) => {
-  const x = clamp(Math.floor(u * info.width), 0, info.width - 1), y = clamp(Math.floor(v * info.height), 0, info.height - 1), at = (y * info.width + x) * 3
-  return [pixels[at], pixels[at + 1], pixels[at + 2]]
-}
-const colours = Array.from({ length: count }, (_, i) => colourAt(raw.uv[i * 2], raw.uv[i * 2 + 1]))
-const isSkin = ([r, g, b]) => r > 120 && r - b > 60
-const isHead = ([r, , b]) => r - b > 9
-
-// Texture seams split vertices that are one point on the surface. They have to move together.
-const same = new Map(), weld = new Int32Array(count)
-points.forEach((p, i) => { const key = `${p.x.toFixed(5)},${p.y.toFixed(5)},${p.z.toFixed(5)}`; if (!same.has(key)) same.set(key, i); weld[i] = same.get(key) })
-const near = Array.from({ length: count }, () => new Set())
-for (let t = 0; t < raw.index.length; t += 3) for (let k = 0; k < 3; k++) {
-  const a = weld[raw.index[t + k]], b = weld[raw.index[t + (k + 1) % 3]]
-  if (a !== b) { near[a].add(b); near[b].add(a) }
-}
-
-/* ------------------------------------------------------------------ 1. which bone moves what */
-
-const ARMPIT = .495
-// His thumbs touch his pockets, so trousers are told apart by where they are and by their colour.
-const isTrouser = ([r, g, b]) => r > 80 && g > 72 && r - b > 12 && r - b < 58 && r - g < 36
-const inArm = (i, side) => points[i].y < ARMPIT && points[i].y > .295 && points[i].x * side > (points[i].y > .47 ? .107 : .1125) && !(points[i].y < .4 && isTrouser(colours[i]))
-/** Everything joined to the hand without going above the armpit: the arm, and nothing of the jacket beside it. */
-function armOf(side) {
-  let hand = -1
-  for (let i = 0; i < count; i++) if (weld[i] === i && points[i].y < .36 && points[i].y > .3 && points[i].x * side > .15 && (hand < 0 || points[i].x * side > points[hand].x * side)) hand = i
-  const found = new Set([hand]), queue = [hand]
-  while (queue.length) for (const next of near[queue.pop()]) if (!found.has(next) && inArm(next, side)) { found.add(next); queue.push(next) }
-  return found
-}
-const arms = { L: armOf(1), R: armOf(-1) }
-
-const BONES = ['pelvis', 'chest', 'head', 'thighL', 'shinL', 'thighR', 'shinR', 'upperL', 'foreL', 'upperR', 'foreR']
-const B = Object.fromEntries(BONES.map((name, i) => [name, i]))
-let weights = points.map((p, i) => {
-  const w = new Float32Array(BONES.length), side = p.x >= 0 ? 'L' : 'R'
-  const arm = arms[side].has(weld[i]) ? 1 : p.y >= ARMPIT && p.y < .68 ? smoothstep(Math.abs(p.x), .088, .13) * (1 - smoothstep(p.y, .59, .665)) : 0
-  const fore = 1 - smoothstep(p.y, .455, .515)
-  w[B[`upper${side}`]] = arm * (1 - fore)
-  w[B[`fore${side}`]] = arm * fore
-  const rest = 1 - arm
-  // The whites of his eyes are nobody's colour, so everything at the front above the collar is his face.
-  const head = (p.y > .66 && isHead(colours[i])) || (p.y > .7 && p.z > .04) || p.y > .8 ? 1 : 0
-  const leg = 1 - smoothstep(p.y, .29, .375), shin = 1 - smoothstep(p.y, .165, .235)
-  const chest = smoothstep(p.y, .37, .52)
-  w[B.head] = rest * head
-  const body = rest * (1 - head)
-  w[B[`thigh${side}`]] = body * leg * (1 - shin)
-  w[B[`shin${side}`]] = body * leg * shin
-  w[B.pelvis] = body * (1 - leg) * (1 - chest)
-  w[B.chest] = body * (1 - leg) * chest
-  return w
-})
-// Let neighbours agree, so nothing creases where one bone hands over to the next.
-for (let pass = 0; pass < 7; pass++) {
-  const next = weights.slice()
-  for (let i = 0; i < count; i++) if (weld[i] === i && near[i].size) {
-    const w = new Float32Array(BONES.length)
-    for (const k of near[i]) for (let b = 0; b < w.length; b++) w[b] += weights[k][b] / near[i].size
-    for (let b = 0; b < w.length; b++) w[b] = (w[b] + weights[i][b]) / 2
-    next[i] = w
-  }
-  weights = next.map((_, i) => next[weld[i]])
-}
-
-/* ------------------------------------------------------------------ 2. the turn */
-
-const REST = {
-  hip: side => V(side * .062, .335, .012), knee: side => V(side * .083, .2, .035), ankle: side => V(side * .1, .085, .012),
-  shoulder: side => V(side * .122, .6, .012), elbow: side => V(side * .155, .485, .025), wrist: side => V(side * .163, .375, .045),
-  waist: V(0, .4, 0), neck: V(0, .685, -.005),
-}
 /** The skis: across the hill, tipped onto their edges, the outside one ahead a little less. */
 const SLOPE = { yaw: -30, edge: 13 }
 const skiTurn = turn(0, SLOPE.yaw, 0).multiply(turn(0, 0, SLOPE.edge))
 const STANCE = .098, BINDING = .036
 const footAt = side => V(side * STANCE, side > 0 ? 0 : 0, side > 0 ? -.03 : .045).applyQuaternion(turn(0, SLOPE.yaw, 0)).setY(BINDING)
 
-const pose = {}
-const bone = (name, from, to, rotation) => { pose[name] = p => p.clone().sub(from).applyQuaternion(rotation).add(to); pose[name].turn = rotation }
-/** The rotation that takes one direction, and a hint of which way is front, to another. */
-function swing(from, fromFront, to, toFront) {
-  const frame = (y, z) => { const up = y.clone().normalize(), side = up.clone().cross(z).normalize(); return new THREE.Matrix4().makeBasis(side, up, side.clone().cross(up)) }
-  return new THREE.Quaternion().setFromRotationMatrix(frame(to, toFront).multiply(frame(from, fromFront).transpose()))
-}
-
+const { pose, bone, posing } = skeleton()
 const pelvisTurn = turn(17, SLOPE.yaw * .62, 5)
 const pelvisAt = V(.012, .292, -.072)
 bone('pelvis', V(0, .335, .012), pelvisAt, pelvisTurn)
@@ -158,7 +52,6 @@ for (const [name, side] of [['L', 1], ['R', -1]]) {
   bone(`fore${name}`, REST.elbow(side), elbow, swing(REST.elbow(side).sub(REST.wrist(side)), FORWARD, fore.clone().negate(), V(0, 1, .1)))
 }
 
-const isTrainer = i => points[i].y < .092 && !isTrouser(colours[i])
 // His hair is pressed flat where the helmet goes.
 const SKULL = { at: V(0, .868, -.012), size: V(.156, .15, .168) }
 for (const [i, p] of points.entries()) if ((p.y > .885 || (p.y > .8 && (p.z < 0 || Math.abs(p.x) > .1))) && isHead(colours[i]) && !isSkin(colours[i])) {
@@ -172,66 +65,17 @@ for (const [i, p] of points.entries()) if (p.y < .13 && !isTrainer(i)) {
   p.set(ankle.x + (p.x - ankle.x) * slim, p.y, ankle.z + (p.z - ankle.z) * slim)
 }
 
-const posed = points.map((p, i) => {
-  const to = V(0, 0, 0), n = V(0, 0, 0)
-  weights[i].forEach((w, b) => { if (w > .0005) { to.addScaledVector(pose[BONES[b]](p), w); n.addScaledVector(normals[i].clone().applyQuaternion(pose[BONES[b]].turn), w) } })
-  return { p: to, n: n.normalize() }
-})
+const posed = posing()
 
-/* ------------------------------------------------------------------ 3. the gear */
+/* ------------------------------------------------------------------ 2. the gear */
 
 // Swatches, each a run from dark to light, in a strip under his own texture.
 const SWATCH = {
   helmet: ['#24252d', '#5b5e6b'], black: ['#17171d', '#3a3a44'], glove: ['#15151b', '#474752'], boot: ['#2b2d38', '#6c7080'],
   white: ['#c9c6d2', '#fdfaf4'], lens: ['#4a1fae', '#2a3be0', '#2f86ff', '#7fe0ff'], buckle: ['#b9bcc8', '#f2f3f7'], accent: ['#a3202b', '#ff5a4c'], pole: ['#23242c', '#5d606d'],
 }
-const STRIP = .0625
-const names = Object.keys(SWATCH)
-const swatch = (name, tone) => [(names.indexOf(name) + .12 + clamp(tone, 0, 1) * .76) / names.length, 1 - STRIP / 2]
-
-const out = { p: [], n: [], uv: [], index: [] }
-const put = (p, n, uv) => { out.p.push(p); out.n.push(n); out.uv.push(uv); return out.p.length - 1 }
-
-/** Add a part made as a three.js geometry. `tone` says how light its colour is at a point; `hard` keeps its facets. */
-function add(geometry, name, place, { tone = () => .5, hard = false, paint } = {}) {
-  let g = geometry
-  if (hard) { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals() }
-  const position = g.getAttribute('position'), normal = g.getAttribute('normal'), start = out.p.length
-  const spin = new THREE.Quaternion(), at = V(0, 0, 0), scale = V(1, 1, 1)
-  place.decompose(at, spin, scale)
-  const facing = new THREE.Matrix3().getNormalMatrix(place)
-  const faces = g.index ? Array.from(g.index.array) : Array.from({ length: position.count }, (_, i) => i)
-  for (let i = 0; i < position.count; i++) {
-    const p = V(0, 0, 0).fromBufferAttribute(position, i), n = V(0, 0, 0).fromBufferAttribute(normal, i)
-    // A facet is one colour, taken from its middle.
-    const spot = hard ? [0, 1, 2].reduce((sum, k) => sum.add(V(0, 0, 0).fromBufferAttribute(position, i - i % 3 + k)), V(0, 0, 0)).divideScalar(3) : p
-    const [which, light] = paint?.(spot, n) ?? [name, tone(spot, n)]
-    put(p.clone().applyMatrix4(place), n.clone().applyMatrix3(facing).normalize(), swatch(which, light))
-  }
-  for (const i of faces) out.index.push(start + i)
-}
-const matrix = (at, spin = new THREE.Quaternion(), scale = V(1, 1, 1)) => new THREE.Matrix4().compose(at, spin, scale)
-/** Follow a bone: from where something is on the standing figure to where the bone has taken it. */
-const riding = name => { const o = pose[name](V(0, 0, 0)); return matrix(o, pose[name].turn) }
-/** A skin over a stack of rings. Each ring is a list of points; the ends are closed. */
-function loft(rings, closed = true) {
-  const around = rings[0].length, position = [], index = []
-  for (const ring of rings) for (const p of ring) position.push(p.x, p.y, p.z)
-  for (let r = 0; r + 1 < rings.length; r++) for (let i = 0; i < around; i++) {
-    const a = r * around + i, b = r * around + (i + 1) % around, c = a + around, d = b + around
-    index.push(a, b, c, b, d, c)
-  }
-  if (closed) [[0, false], [rings.length - 1, true]].forEach(([r, last]) => {
-    const middle = rings[r].reduce((sum, p) => sum.add(p), V(0, 0, 0)).divideScalar(around), m = position.length / 3
-    position.push(middle.x, middle.y, middle.z)
-    for (let i = 0; i < around; i++) { const a = r * around + i, b = r * around + (i + 1) % around; index.push(...(last ? [a, b, m] : [b, a, m])) }
-  })
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
-  g.setIndex(index)
-  g.computeVertexNormals()
-  return g
-}
+const { put, out, add, write, swatch, own } = parts(SWATCH)
+const riding = name => matrix(pose[name](V(0, 0, 0)), pose[name].turn)
 
 // Him, with his trainers off and gloves on.
 const kept = new Map()
@@ -250,7 +94,7 @@ for (let t = 0; t < raw.index.length; t += 3) {
     if (!kept.has(key)) {
       const { p, n } = posed[i], [r, g, b] = colours[i]
       // A glove is thicker than a hand, and keeps the shading that was painted on the skin.
-      kept.set(key, glove ? put(p.clone().addScaledVector(n, .0075), n, swatch('glove', ((r + g + b) / 3 - 60) / 130)) : put(p, n, [raw.uv[i * 2], raw.uv[i * 2 + 1] * (1 - STRIP)]))
+      kept.set(key, glove ? put(p.clone().addScaledVector(n, .0075), n, swatch('glove', ((r + g + b) / 3 - 60) / 130)) : put(p, n, own(raw.uv[i * 2], raw.uv[i * 2 + 1])))
     }
     out.index.push(kept.get(key))
   }
@@ -397,43 +241,4 @@ for (const [name, side] of [['L', 1], ['R', -1]]) {
   add(new THREE.CylinderGeometry(.012, .028, .009, 14), 'black', matrix(tip.clone().addScaledVector(down, -.034), spin), { tone: () => .5 })
 }
 
-/* ------------------------------------------------------------------ write it as Tripo would have */
-
-const strip = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="128">${names.map((name, i) => `<linearGradient id="${name}">${SWATCH[name].map((colour, k, all) => `<stop offset="${.1 + .8 * k / (all.length - 1)}" stop-color="${colour}"/>`).join('')}</linearGradient><rect x="${i * 2048 / names.length}" width="${2048 / names.length + 1}" height="128" fill="url(#${name})"/>`).join('')}</svg>`)
-const image = await sharp({ create: { width: 2048, height: 2048, channels: 3, background: '#000' } })
-  .composite([{ input: await sharp(texture).resize(2048, 1920, { fit: 'fill' }).toBuffer(), left: 0, top: 0 }, { input: strip, left: 0, top: 1920 }]).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toBuffer()
-
-const box = new THREE.Box3().setFromPoints(out.p)
-const blocks = [
-  Uint32Array.from(out.index),
-  Float32Array.from(out.p.flatMap(p => [p.z, p.y, -p.x])),
-  Float32Array.from(out.uv.flat()),
-  Float32Array.from(out.n.flatMap(n => [n.z, n.y, -n.x])),
-  new Uint8Array(image),
-]
-let length = 0
-const views = blocks.map(block => { const view = { buffer: 0, byteOffset: length, byteLength: block.byteLength }; length += Math.ceil(block.byteLength / 4) * 4; return view })
-const body = Buffer.alloc(length)
-blocks.forEach((block, i) => Buffer.from(block.buffer, block.byteOffset, block.byteLength).copy(body, views[i].byteOffset))
-const vertices = out.p.length
-const document = {
-  asset: { version: '2.0', generator: 'make-skier' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'ski', mesh: 0 }],
-  meshes: [{ name: 'ski', primitives: [{ attributes: { POSITION: 1, NORMAL: 3, TEXCOORD_0: 2 }, indices: 0, material: 0 }] }],
-  materials: [{ name: 'ski', pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: .9 } }],
-  textures: [{ source: 0 }], images: [{ mimeType: 'image/jpeg', bufferView: 4 }],
-  accessors: [
-    { bufferView: 0, componentType: 5125, count: out.index.length, type: 'SCALAR' },
-    { bufferView: 1, componentType: 5126, count: vertices, type: 'VEC3', min: [box.min.z, box.min.y, -box.max.x], max: [box.max.z, box.max.y, -box.min.x] },
-    { bufferView: 2, componentType: 5126, count: vertices, type: 'VEC2' },
-    { bufferView: 3, componentType: 5126, count: vertices, type: 'VEC3' },
-  ],
-  bufferViews: views, buffers: [{ byteLength: length }],
-}
-let text = Buffer.from(JSON.stringify(document))
-text = Buffer.concat([text, Buffer.alloc((4 - text.length % 4) % 4, 0x20)])
-const head = Buffer.alloc(20)
-head.write('glTF', 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + text.length + length, 8); head.writeUInt32LE(text.length, 12); head.write('JSON', 16)
-const chunk = Buffer.alloc(8)
-chunk.writeUInt32LE(length, 0); chunk.write('BIN\0', 4)
-writeFileSync(`${DIR}/ski.glb`, Buffer.concat([head, text, chunk, body]))
-console.log(`ski: ${vertices} vertices, ${out.index.length / 3} triangles, ${V(0, 0, 0).subVectors(box.max, box.min).toArray().map(v => v.toFixed(3)).join(' × ')}`)
+await write('ski')
