@@ -348,6 +348,19 @@ export function drift(radius: number, seed: number) {
   return mesh
 }
 
+/** A heart, a little puffed. */
+export function heart(size: number) {
+  const shape = new THREE.Shape()
+  shape.moveTo(0, -size)
+  shape.bezierCurveTo(-size * .5, -size * .55, -size * 1.1, -size * .1, -size * 1.1, size * .4)
+  shape.bezierCurveTo(-size * 1.1, size * 1.1, -size * .2, size * 1.15, 0, size * .5)
+  shape.bezierCurveTo(size * .2, size * 1.15, size * 1.1, size * 1.1, size * 1.1, size * .4)
+  shape.bezierCurveTo(size * 1.1, -size * .1, size * .5, -size * .55, 0, -size)
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: size * .25, curveSegments: 10, bevelEnabled: true, bevelThickness: size * .28, bevelSize: size * .2, bevelSegments: 4 })
+  geometry.center()
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: '#ff5d5f', emissive: '#b3202f', emissiveIntensity: .6, roughness: .35 }))
+}
+
 /** A five-pointed star, cut thick and bevelled. */
 export function star(size: number) {
   const shape = new THREE.Shape()

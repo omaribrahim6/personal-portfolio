@@ -31,7 +31,7 @@ const MODELS = {
   paddle: 1.15,
   podium: 1,
   soccer: 1.17,
-  games: 1,
+  creator: 1.06,
   security: 1.02,
 }
 

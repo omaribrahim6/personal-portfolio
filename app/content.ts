@@ -5,6 +5,9 @@ export const email = 'omarmgmi08@gmail.com'
 export const links = {
   github: 'https://github.com/omaribrahim6',
   linkedin: 'https://www.linkedin.com/in/omar-ibrahim6/',
+  instagram: 'https://www.instagram.com/techguy.omar/',
+  tiktok: 'https://www.tiktok.com/@techguy.omar',
+  x: 'https://x.com/ibronkey',
   resume: '/resume.pdf',
   email: `mailto:${email}`,
 }
@@ -278,7 +281,7 @@ export type Photo = {
   with?: string
 }
 export type Interest = {
-  id: 'outdoors' | 'competing' | 'games' | 'security' | 'soccer'
+  id: 'outdoors' | 'competing' | 'content' | 'security' | 'soccer'
   title: string
   kicker: string
   /** Set large, above the words. */
@@ -346,15 +349,16 @@ export const interests: Interest[] = [
     ],
   },
   {
-    id: 'games',
-    title: 'Making games',
-    kicker: 'on Roblox',
-    body: 'I build games on Roblox. Downhill is out now: a longboard, a mountain pass, and gravity.',
-    links: [{ label: 'Play Downhill on Roblox', href: 'https://www.roblox.com/games/81999621480692/Downhill' }],
-    photos: [
-      { src: '/interests/games/downhill-art.webp', ratio: 767 / 432, caption: 'Downhill', alt: 'Key art for Downhill: a rider in a white helmet carving a mountain road at sunset, sparks flying from his glove.' },
-      { src: '/interests/games/downhill-title.webp', ratio: 768 / 319, caption: 'the title screen', alt: 'The Downhill title screen in game: a rider on a longboard at the top of an empty mountain road, with the menu beside him.' },
+    id: 'content',
+    title: 'Content creation',
+    kicker: '@techguy.omar',
+    body: 'I film short videos about the things I build and the tools I use, and post them on Instagram and TikTok as @techguy.omar. On X I am @ibronkey.',
+    links: [
+      { label: 'Instagram', href: links.instagram },
+      { label: 'TikTok', href: links.tiktok },
+      { label: 'X', href: links.x },
     ],
+    photos: [],
   },
   {
     id: 'security',

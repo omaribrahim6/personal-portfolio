@@ -21,7 +21,7 @@ const TILT = [-5, 4, -2.5, 3, 2.5]
 const dwell = (interest: Interest) => interest.outfits ? interest.outfits.length * OUTFIT_TIME : ISLAND_TIME
 const POSTERS: Record<string, string> = {
   hike: '/interests/posters/hike.webp', ski: '/interests/posters/ski.webp', paddle: '/interests/posters/paddle.webp',
-  competing: '/interests/posters/podium.webp', games: '/interests/posters/games.webp', security: '/interests/posters/security.webp', soccer: '/interests/posters/soccer.webp',
+  competing: '/interests/posters/podium.webp', content: '/interests/posters/creator.webp', security: '/interests/posters/security.webp', soccer: '/interests/posters/soccer.webp',
 }
 
 export default function Interests() {

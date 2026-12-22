@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { clouds, drift, grass, island, pine, pool, poppies, rng, star, stone, type Air } from './land'
+import { clouds, drift, grass, heart, island, pine, pool, poppies, rng, star, stone, type Air } from './land'
 
 // The islands: one floating island for each interest, and a camera that flies from one to the next.
 // Omar stands on each of them, as a Tripo model baked by scripts/bake-interests.mjs (facing +Z, feet on
@@ -9,13 +8,13 @@ import { clouds, drift, grass, island, pine, pool, poppies, rng, star, stone, ty
 // next with a spin, fast enough that you never see the swap. Like the small Omar, this module is the only
 // place that imports three, and it is loaded on demand.
 
-export type IslandId = 'outdoors' | 'competing' | 'games' | 'security' | 'soccer'
+export type IslandId = 'outdoors' | 'competing' | 'content' | 'security' | 'soccer'
 export type Outfit = 'hike' | 'ski' | 'paddle'
-type ModelName = Outfit | 'podium' | 'games' | 'security' | 'soccer'
+type ModelName = Outfit | 'podium' | 'creator' | 'security' | 'soccer'
 
-const ORDER: IslandId[] = ['outdoors', 'competing', 'games', 'security', 'soccer']
+const ORDER: IslandId[] = ['outdoors', 'competing', 'content', 'security', 'soccer']
 const OUTFITS: Outfit[] = ['hike', 'ski', 'paddle']
-const MODEL_OF: Record<Exclude<IslandId, 'outdoors'>, ModelName> = { competing: 'podium', games: 'games', security: 'security', soccer: 'soccer' }
+const MODEL_OF: Record<Exclude<IslandId, 'outdoors'>, ModelName> = { competing: 'podium', content: 'creator', security: 'security', soccer: 'soccer' }
 const url = (name: ModelName) => `/models/interests/${name}.glb`
 
 // The dusk behind the canvas. Fog fades into it, so far islands sink into the evening and not into black.
@@ -27,6 +26,9 @@ const DUSK = '#31276a'
 const GAP = { at: new THREE.Vector3(.24, .5, -.12), min: new THREE.Vector3(.1, .04, -.45), max: new THREE.Vector3(.46, 1.02, .06) }
 const GOLD = '#ffbf5a'
 
+// The phone on the content island, where the creator model has it.
+const PHONE = new THREE.Vector3(-.2, .78, .21)
+
 /** Where the light stands, from whatever it is lighting. */
 const LIGHT = new THREE.Vector3(3, 5, 4)
 
@@ -37,8 +39,6 @@ const FLIGHT = 1.7 // seconds between islands
 
 const { lerp } = THREE.MathUtils
 const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
-
-const plastic = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: .34 })
 
 /** A soft round glow, drawn once, for the flash at the moment he changes. */
 function glowTexture() {
@@ -208,7 +208,7 @@ export class IslandStage {
     const land = new Promise<void>(resolve => { this.settled = resolve })
     this.ready = Promise.all([this.show('hike'), land]).then(() => {
       // The rest arrive in the order you are likely to need them.
-      void ['ski', 'paddle', 'podium', 'games', 'security', 'soccer'].reduce<Promise<unknown>>((wait, name) => wait.then(() => this.load(name as ModelName)), Promise.resolve())
+      void ['ski', 'paddle', 'podium', 'creator', 'security', 'soccer'].reduce<Promise<unknown>>((wait, name) => wait.then(() => this.load(name as ModelName)), Promise.resolve())
     })
     this.start()
   }
@@ -273,56 +273,17 @@ export class IslandStage {
       gold.rotation.y = t * 1.5 + i
     })
 
-    // Games and security: a baseplate with studs, him on his bricks, and behind him a little house that
-    // builds itself brick by brick.
-    const games = place('games', [10.1, -.15, -.6], 1.25, 1.2, 31, (x, z) => Math.abs(x) < .8 && Math.abs(z) < .8)
-    const plate = new THREE.Mesh(new RoundedBoxGeometry(1.5, .06, 1.5, 3, .02), plastic('#4f9a58'))
-    plate.position.y = .06
-    plate.rotation.y = .2
-    games.group.add(plate)
-    const studs = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .037, .03, 20), plastic('#63b568'), 64)
-    const m = new THREE.Matrix4()
-    for (let i = 0; i < 64; i++) {
-      m.makeTranslation(-.66 + (i % 8) * .19, .105, -.66 + Math.floor(i / 8) * .19)
-      studs.setMatrixAt(i, m)
-    }
-    plate.add(studs)
-    plate.receiveShadow = studs.receiveShadow = studs.castShadow = true
-    studs.position.y = -.06
-    const colours = ['#d9485a', '#3b6fd4', '#f6b455', '#f2ecdb']
-    const bricks: { mesh: THREE.Mesh; at: THREE.Vector3; when: number }[] = []
-    const layout: [number, number, number, number][] = [
-      [-.3, 0, -.2, 0], [0, 0, -.2, 0], [.3, 0, -.2, 0], [-.3, 0, .1, 1], [.3, 0, .1, 1],
-      [-.3, 1, -.2, 2], [0, 1, -.2, 2], [.3, 1, -.2, 2], [-.3, 1, .1, 1], [.3, 1, .1, 1],
-      [-.15, 2, -.05, 0], [.15, 2, -.05, 0], [0, 3, -.05, 3],
-    ]
-    const knob = new THREE.CylinderGeometry(.03, .031, .026, 16)
-    layout.forEach(([x, layer, z, c], i) => {
-      const mesh = new THREE.Mesh(new RoundedBoxGeometry(.22, .135, .21, 3, .014), plastic(colours[c]))
-      for (const side of [-1, 1]) for (const front of [-1, 1]) {
-        const stud = new THREE.Mesh(knob, mesh.material)
-        stud.position.set(side * .055, .078, front * .052)
-        mesh.add(stud)
-      }
-      mesh.traverse(part => { part.castShadow = part.receiveShadow = true })
-      plate.add(mesh)
-      bricks.push({ mesh, at: new THREE.Vector3(x * .8 + .38, .1 + layer * .14, z * .8 - .48), when: i * .28 })
+    // Content creation: a plain meadow, him and his phone on its tripod, and hearts floating up off the screen.
+    const content = place('content', [10.1, -.15, -.6], 1.25, 1.2, 31)
+    const hearts = Array.from({ length: 6 }, (_, i) => heart(.026 + (i % 3) * .007))
+    content.mount.position.z = .15
+    content.mount.add(...hearts)
+    content.tick = t => hearts.forEach((each, i) => {
+      const way = (t * .2 + i / hearts.length) % 1, side = i % 2 ? 1 : -1
+      each.position.copy(PHONE).add(new THREE.Vector3(side * (.02 + way * .07) + Math.sin(t * 1.6 + i * 2) * .025, .1 + way * .5, .03))
+      each.scale.setScalar(Math.max(.001, Math.min(1, way * 7) * Math.min(1, (1 - way) * 3)))
+      each.rotation.set(0, Math.sin(t * 1.2 + i) * .5, side * .16)
     })
-    games.tick = t => {
-      // Thirteen bricks drop in, the house stands for a while, then it is packed away and begun again.
-      const cycle = (t % 7.5)
-      for (const brick of bricks) {
-        const local = cycle - brick.when
-        const fall = THREE.MathUtils.clamp(local / .35, 0, 1)
-        const gone = THREE.MathUtils.clamp((cycle - 6.6) / .4, 0, 1)
-        brick.mesh.visible = local > 0 && gone < 1
-        brick.mesh.position.copy(brick.at)
-        brick.mesh.position.y += (1 - fall * fall) * 1.2 + (fall >= 1 ? Math.max(0, Math.sin((local - .35) * 18) * .03 * Math.exp(-(local - .35) * 8)) : 0)
-        brick.mesh.scale.setScalar(1 - gone)
-      }
-    }
-
-    games.mount.position.z = .1
 
     // Soccer: the meadow mown in stripes, with the centre circle and halfway line, and a goal behind him.
     // Security: a vault door standing on the meadow, cracked open, and the light coming out of it.
@@ -503,7 +464,7 @@ export class IslandStage {
       this.warmed.add(name)
       if (this.disposed) return
     }
-    const isle = this.isles[OUTFITS.includes(name as Outfit) ? 0 : ORDER.indexOf(name === 'podium' ? 'competing' : name as IslandId)]
+    const isle = this.isles[Math.max(0, ORDER.findIndex(id => id !== 'outdoors' && MODEL_OF[id] === name))]
     if (OUTFITS.includes(name as Outfit)) {
       for (const other of OUTFITS) if (other !== name && this.models[other]) { this.models[other]!.root.removeFromParent(); this.models[other]!.ghosts.removeFromParent() }
       this.shown = name
