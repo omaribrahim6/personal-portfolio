@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import { ArrowRight, Clapperboard, FlaskConical } from 'lucide-react'
 import { tools } from './tools'
 
@@ -13,18 +13,18 @@ export const metadata = {
 export default function Content() {
   return (
     <>
-      <h1 className="font-display text-5xl leading-tight tracking-tight sm:text-7xl">Tools from my videos</h1>
-      <p className="mt-4 text-lg text-lilac">Pick a tool to get its setup prompt and GitHub repo.</p>
-      <ul className="mt-10 divide-y divide-peri/30 border-y border-peri/30">
+      <h1 className="sign text-[clamp(3rem,10.5vw,6.4rem)]">Tools from my videos</h1>
+      <p className="mt-6 text-xl font-semibold">Pick a tool to get its setup prompt and GitHub repo.</p>
+      <ul className="mt-10 grid gap-7">
         {tools.map(tool => (
           <li key={tool.slug}>
-            <Link className="group flex items-center gap-4 py-7 sm:gap-7" href={'/content/' + tool.slug}>
-              {tool.slug === 'workflow-lab' ? <FlaskConical className="shrink-0 text-gold" size={32} /> : <Clapperboard className="shrink-0 text-coral" size={32} />}
-              <div>
-                <h2 className="font-display text-2xl group-hover:text-gold sm:text-3xl">{tool.name}</h2>
-                <p className="mt-1 leading-snug text-lilac">{tool.summary}</p>
-              </div>
-              <ArrowRight className="ml-auto shrink-0 group-hover:text-gold" />
+            <Link className="key group w-full justify-start! gap-5! rounded-xl! px-6! py-6! sm:gap-7!" href={'/content/' + tool.slug}>
+              {tool.slug === 'workflow-lab' ? <FlaskConical className="shrink-0 text-cobalt" size={36} /> : <Clapperboard className="shrink-0 text-tomato" size={36} />}
+              <span>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{tool.name}</h2>
+                <span className="mt-1.5 block leading-snug font-medium">{tool.summary}</span>
+              </span>
+              <ArrowRight className="ml-auto shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>
           </li>
         ))}

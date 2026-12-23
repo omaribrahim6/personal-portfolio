@@ -32,19 +32,15 @@ export default async function ToolPage({ params }: PageProps<'/content/[slug]'>)
 
   return (
     <>
-      <Link className="inline-flex items-center gap-2 text-peri hover:text-cream" href="/content"><ArrowLeft size={18} /> All tools</Link>
-      <h1 className="mt-4 font-display text-5xl tracking-tight sm:text-7xl">{tool.name}</h1>
-      <p className="mt-5 text-lg text-lilac">{tool.description}</p>
+      <Link className="go" href="/content"><ArrowLeft size={18} /> All tools</Link>
+      <h1 className="sign mt-5 text-[clamp(2.8rem,9.5vw,6rem)] wrap-anywhere">{tool.name}</h1>
+      <p className="mt-6 max-w-2xl text-xl font-medium">{tool.description}</p>
       <Prompt key={tool.slug} text={tool.prompt} />
-      <div className="flex flex-wrap gap-3 text-base">
-        <a className="flex grow items-center justify-center gap-2 rounded-lg border border-peri/60 px-3 py-3 hover:border-cream" href={repo + '#readme'} target="_blank" rel="noreferrer">
-          Open GitHub <ArrowUpRight size={17} />
-        </a>
-        <a className="flex grow items-center justify-center gap-2 rounded-lg border border-peri/60 px-3 py-3 hover:border-gold" href={repo} target="_blank" rel="noreferrer">
-          <Star size={17} className="text-gold" /> Star the repo
-        </a>
+      <div className="flex flex-wrap gap-5">
+        <a className="key grow" href={repo + '#readme'} target="_blank" rel="noreferrer">Open GitHub <ArrowUpRight size={17} /></a>
+        <a className="key grow" href={repo} target="_blank" rel="noreferrer"><Star size={17} /> Star the repo</a>
       </div>
-      <p className="mt-3 text-sm text-lilac">To star it, sign in to GitHub and click Star at the top of the repo.</p>
+      <p className="mt-6">To star it, sign in to GitHub and click Star at the top of the repo.</p>
     </>
   )
 }
