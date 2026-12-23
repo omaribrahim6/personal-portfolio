@@ -44,7 +44,7 @@ void main() {
   float cloud = smoothstep(.50, .66, puff + (.62 - s.y) * .20) * (1. - .96 * smoothstep(.02, .3, near));
   float high = smoothstep(.18, 1.02, s.y);
   float ragged = (noise(vec2(Q.y * .30, .19 + sign(Q.x) * .2)).b - .5) * .09 + (noise(vec2(Q.x * .05, Q.y * 2.3)).b - .5) * .05;
-  float border = min(asp * .5 - .026 + uPhone * .2 - abs(Q.x) + ragged, .958 - Q.y + (noise(vec2(Q.x * .22, .9)).b - .5) * .10 + (noise(vec2(Q.x * 1.3, Q.y * .1)).b - .5) * .022);
+  float border = min(asp * .5 - .026 + uPhone * .2 - abs(Q.x) + ragged, .903 - Q.y + (noise(vec2(Q.x * .22, .9)).b - .5) * .07 + (noise(vec2(Q.x * 1.3, Q.y * .1)).b - .5) * .022);
   float rows = 6.;
   float y = (1.02 - Q.y) * rows + (noise(vec2(Q.x * .3, .77)).b - .5) * 1.2, row = floor(y);
   float along = mod(row, 2.) < 1. ? uv.x : 1. - uv.x;
@@ -143,7 +143,7 @@ export default function summit(): Scene {
     dress(program, stage, local, t) {
       if (born < 0) born = local.p > .05 || t.reduced ? t.time - 60 : t.time
       program.tex('uPeak', 2, stage.images.uPeak).tex('uName', 3, name!).tex('uPines', 4, stage.images.uPines)
-        .f('uIntro', Math.min(1, (t.time - born) / 4.2)).f('uPhone', stage.phone ? 1 : 0)
+        .f('uIntro', Math.min(1, (t.time - born) / 3.4)).f('uPhone', stage.phone ? 1 : 0)
     },
   }
 }

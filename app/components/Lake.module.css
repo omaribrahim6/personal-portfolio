@@ -1,0 +1,44 @@
+.lake { position: relative; padding: 24vh var(--edge) 95vh; }
+.head { width: fit-content; max-width: 32rem; }
+.head h2 { font: italic 800 clamp(3.5rem, 8.5vw, 8.5rem)/.86 var(--font-display); letter-spacing: -.02em; word-spacing: .1em; }
+.head p { margin-top: 1.25rem; max-width: 25rem; font-size: 1.3125rem; line-height: 1.36; }
+
+.interest { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 2rem); margin-top: 34vh; align-items: start; }
+.words { grid-column: 1 / span 5; max-width: 27rem; }
+.words h3 { font: 800 clamp(2.25rem, 4vw, 3.75rem)/.95 var(--font-display); letter-spacing: -.015em; }
+.words p { line-height: 1.42; text-wrap: pretty; }
+.words .kicker { margin: .35rem 0 .8rem; font: italic 500 1.375rem/1.2 var(--font-display); color: var(--color-soft); }
+.links { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin-top: .75rem; }
+
+.interest button[data-print] { position: relative; display: block; width: 100%; }
+.interest button[data-print] img { object-fit: cover; }
+/* The photograph is on the sheet by then, painted there. */
+:global(.painted) .interest button[data-print] img { opacity: 0; }
+.interest figcaption { width: fit-content; margin-top: .7rem; font: italic 500 1.1875rem/1.2 var(--font-display); }
+
+.interest[data-interest='outdoors'] figure:nth-of-type(1) { grid-column: 7 / span 5; }
+.interest[data-interest='outdoors'] figure:nth-of-type(2) { grid-column: 2 / span 4; margin-top: -9vh; }
+.interest[data-interest='outdoors'] figure:nth-of-type(3) { grid-column: 7 / span 6; margin-top: 16vh; }
+.interest[data-interest='outdoors'] figure:nth-of-type(4) { grid-column: 4 / span 4; margin-top: 12vh; }
+
+.interest[data-interest='competing'] .words { grid-column: 8 / span 5; }
+.interest[data-interest='competing'] figure:nth-of-type(1) { grid-column: 1 / span 6; grid-row: 1; }
+.interest[data-interest='competing'] figure:nth-of-type(2) { grid-column: 7 / span 5; margin-top: 8vh; }
+.interest[data-interest='competing'] figure:nth-of-type(3) { grid-column: 2 / span 4; margin-top: 12vh; grid-row: 2; }
+
+.interest[data-interest='content'] .words { grid-column: 5 / span 6; max-width: 32rem; }
+
+.interest[data-interest='security'] figure:nth-of-type(1) { grid-column: 8 / span 4; }
+.interest[data-interest='security'] figure:nth-of-type(2) { grid-column: 2 / span 5; margin-top: -10vh; }
+
+.interest[data-interest='soccer'] .words { grid-column: 7 / span 5; align-self: end; }
+.interest[data-interest='soccer'] figure:nth-of-type(1) { grid-column: 1 / span 4; grid-row: 1; }
+.interest[data-interest='soccer'] figure:nth-of-type(2) { grid-column: 7 / span 3; margin-top: 8vh; }
+
+@media (max-width: 47.5rem) {
+  .lake { padding-top: 18vh; padding-bottom: 80vh; }
+  .interest { margin-top: 24vh; row-gap: 3rem; }
+  .interest .words, .interest[data-interest] .words { grid-column: 1 / -1; grid-row: auto; }
+  .interest[data-interest] figure { grid-column: 1 / span 9; grid-row: auto; margin-top: 0; }
+  .interest[data-interest] figure:nth-of-type(even) { grid-column: 4 / span 9; }
+}

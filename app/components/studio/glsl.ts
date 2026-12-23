@@ -172,6 +172,25 @@ vec3 pines(vec2 p, float s, float gap, int seed, float fill, float grow) {
 }
 `
 
+/** A sugar maple's leaf, tip up, about 1 from middle to tip. Above zero inside it. */
+export const LEAF = `
+float leafOf(vec2 p) {
+  p.x = abs(p.x);
+  if (dot(p, p) > 1.7) return -1.;
+  const vec2 v[14] = vec2[14](vec2(0., 1.), vec2(.15, .70), vec2(.33, .78), vec2(.25, .30), vec2(.47, .53), vec2(.54, .40), vec2(.88, .46), vec2(.77, .19), vec2(.87, .10),
+    vec2(.42, -.25), vec2(.47, -.42), vec2(.035, -.36), vec2(.035, -.95), vec2(0., -.95));
+  float d = 9., s = 1.; vec2 a = v[13];
+  for (int i = 0; i < 14; i++) {
+    vec2 b = v[i], e = a - b, w = p - b, r = w - e * sat(dot(w, e) / dot(e, e));
+    if (i > 0) d = min(d, dot(r, r));
+    bvec3 c = bvec3(p.y >= b.y, p.y < a.y, e.x * w.y > e.y * w.x);
+    if (all(c) || all(not(c))) s = -s;
+    a = b;
+  }
+  return -s * sqrt(d);
+}
+`
+
 /** The one with the red coat. He is in several of the paintings. */
 export const WALKER = `
 void walker(vec2 at, float size, float stride, float there) {

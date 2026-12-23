@@ -1,0 +1,15 @@
+.album { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; background: var(--color-paper); color: var(--color-ink); }
+.album[open] { display: grid; grid-template-rows: 1fr auto; place-items: center; animation: soak .5s ease; }
+.album::backdrop { background: var(--color-paper); }
+@keyframes soak { from { opacity: 0; } }
+
+.photo { position: relative; width: min(100vw - 2 * var(--edge), (100dvh - 9rem) * var(--ratio)); aspect-ratio: var(--ratio); }
+.photo img { object-fit: contain; background: center / contain no-repeat; animation: develop .7s ease; }
+@keyframes develop { from { opacity: 0; filter: blur(14px) saturate(1.6); } }
+
+.foot { width: 100%; padding: 0 var(--edge) 1.25rem; display: flex; align-items: center; gap: .5rem; }
+.foot p { margin-right: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+.foot b { font: italic 700 1.5rem/1.2 var(--font-display); }
+.foot span { color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.foot button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.foot button:hover { color: var(--color-scarlet); }

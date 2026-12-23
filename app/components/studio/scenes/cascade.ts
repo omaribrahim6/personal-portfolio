@@ -1,11 +1,11 @@
-import { PINES } from '../glsl'
+import { LEAF, PINES } from '../glsl'
 import type { Scene } from '../painter'
 import { span } from '../timeline'
 
 // Clascade. Three pools, one above the other. The rock is there from the start; scrolling lets the water down it,
 // a step at a time, and nobody gets ahead of it.
 
-const frag = PINES + `
+const frag = PINES + LEAF + `
 uniform sampler2D uFalls;
 uniform float uFlow, uPhone;
 uniform vec2 uAt; uniform float uHigh;
@@ -75,7 +75,7 @@ void main() {
     D = mix(D, mix(bedrock, river, wet), water * max(on, .0));
     D *= 1. - water * lead * .8;
     vec2 g = Q * 46.; vec3 h = hash(g + floor(uP * 60.), 5);
-    D *= 1. - .9 * smoothstep(.34, .2, length(fract(g) - .3 - .4 * h.xy)) * step(.62, h.z) * exp(-abs(head + .03) / .035) * step(uFlow, .97);
+    D *= 1. - .9 * smoothstep(.34, .2, length(fract(g) - .25 - .5 * h.xy)) * step(.86, h.z) * smoothstep(0., .5, h.x + .2) * exp(-abs(head + .02) / .030) * step(uFlow, .97);
   }
 
   // mist off the bottom of each fall
@@ -90,11 +90,10 @@ void main() {
   float t = ramp(.10, .97, uP);
   float ly = uv.y - (1. - t * .93), sway = sin(t * 21.) * .030 + sin(t * 9.) * .025;
   vec2 leaf = Q - (uAt + vec2(uHigh * 1.25 * (.497 - .5 + sway - .02 * t), uHigh * (.5 - t * .93)));
-  leaf = turn(t * 26. + sin(t * 40.)) * leaf / .0165;
-  float la = atan(leaf.y, leaf.x), lr = length(leaf);
-  float star = .62 + .38 * pow(abs(cos(la * 2.5)), .55) - .12 * pow(abs(sin(la * 7.5)), 3.);
-  float maple = smoothstep(.10, -.05, lr - star) * smoothstep(0., .05, t) * smoothstep(1., .96, t * step(t, .999));
-  D = mix(D, SCARLET * (.78 + .5 * nB.r) + UMBER * .5 * smoothstep(.07, .02, abs(leaf.y)) * step(0., leaf.x), maple);
+  leaf = turn(t * 17. + sin(t * 40.) * .8) * leaf / .026; leaf.x /= .45 + .55 * abs(cos(t * 23.));
+  float in_ = leafOf(leaf), maple = smoothstep(-.03, .04, in_ + (nB.b - .5) * .06) * smoothstep(0., .05, t) * smoothstep(1., .96, t * step(t, .999));
+  float veins = min(abs(leaf.x), min(sdSeg(vec2(abs(leaf.x), leaf.y), vec2(0., -.3), vec2(.74, .36)), sdSeg(vec2(abs(leaf.x), leaf.y), vec2(0., -.3), vec2(.6, -.18))));
+  D = mix(D, SCARLET * (.74 + .5 * nB.r) + SCARLET * .35 * exp(-max(in_, 0.) / .05) + UMBER * .5 * smoothstep(.05, .015, veins), maple);
   O = vec4(max(D, 0.), 1.);
 }`
 

@@ -444,7 +444,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Node.js' },
       { name: 'FastAPI', receipts: [r.revenant] },
       { name: 'Tailwind CSS', receipts: [r.eof, r.site] },
-      { name: 'Framer Motion', receipts: [r.site] },
+      { name: 'Framer Motion' },
     ],
   },
   {

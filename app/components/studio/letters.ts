@@ -15,6 +15,7 @@ export function letters(els: HTMLElement[], frame: DOMRect, scale = 1) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el), text = el.textContent ?? ''
     ink.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
     ink.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
+    ink.wordSpacing = style.wordSpacing
     const metrics = ink.measureText(text)
     const ascent = metrics.fontBoundingBoxAscent, descent = metrics.fontBoundingBoxDescent
     ink.fillText(text, box.left - frame.left, box.top - frame.top + (box.height - ascent - descent) / 2 + ascent)

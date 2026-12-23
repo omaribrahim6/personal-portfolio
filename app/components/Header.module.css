@@ -1,0 +1,49 @@
+.skip { position: fixed; z-index: 30; left: var(--edge); top: .75rem; padding: .5rem 1rem; background: var(--color-paper); font-weight: 700; translate: 0 -5rem; }
+.skip:focus { translate: none; }
+
+.bar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .9rem var(--edge);
+  transition: translate .5s cubic-bezier(.3, .7, .2, 1), color .5s ease;
+}
+.bar[data-tone='light'] { color: var(--color-paper); }
+.bar[data-away='true']:not(:focus-within) { translate: 0 -110%; }
+.home { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: -.6rem; }
+.water { transition: fill 1.2s ease; }
+
+.links { display: flex; gap: clamp(1rem, 2vw, 2rem); }
+.links a { position: relative; display: inline-flex; align-items: center; gap: .2em; padding-block: .5rem; font-weight: 700; font-size: 1.125rem; }
+.links a::after {
+  content: '';
+  position: absolute;
+  inset: auto -.15em .25em -.1em;
+  height: .3em;
+  background: var(--color-scarlet);
+  -webkit-mask: url('/paint/stroke.svg') 0 50% / 100% 100% no-repeat;
+  mask: url('/paint/stroke.svg') 0 50% / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .45s cubic-bezier(.3, .7, .2, 1);
+}
+.links a:hover::after, .links a[aria-current]::after { clip-path: inset(0); }
+
+.toggle { min-height: 2.75rem; padding-inline: .5rem; margin-right: -.5rem; font-weight: 700; font-size: 1.1875rem; }
+.bar .toggle { display: none; }
+
+.panel { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: .9rem var(--edge) 2rem; background: var(--color-paper); color: var(--color-ink); }
+.panel[open] { display: flex; flex-direction: column; animation: down .5s cubic-bezier(.3, .7, .2, 1); }
+@keyframes down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.panel .toggle { align-self: end; }
+.panel nav { margin-block: auto; display: grid; }
+.panel nav a { font: 800 clamp(2.25rem, 7.5dvh, 3.5rem)/1.2 var(--font-display); letter-spacing: -.015em; }
+.panel nav a[aria-current] { color: var(--color-scarlet); }
+.panel p { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+
+@media (max-width: 56rem) {
+  .links { display: none; }
+  .bar .toggle { display: block; }
+}

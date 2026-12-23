@@ -1,0 +1,24 @@
+.sea { position: relative; height: 300vh; }
+.pin { position: sticky; top: 0; height: 100lvh; overflow: clip; }
+.reach, .foot { transition: color .3s ease; }
+.lit { color: var(--color-paper); }
+
+.title { position: absolute; left: calc(var(--edge) - .03em); top: 11vh; font: italic 900 min(15vw, 27vh)/.9 var(--font-display); letter-spacing: -.02em; word-spacing: .12em; }
+.title span { display: block; width: max-content; padding-right: .1em; }
+:global(.painted) .title { color: transparent; }
+
+.reach { position: absolute; left: var(--edge); width: fit-content; max-width: calc(100% - 2 * var(--edge)); top: 62%; }
+.invite { font-size: 1.3125rem; line-height: 1.36; }
+.email { display: flex; align-items: center; gap: .9rem; margin-top: .35rem; }
+.email a { font: 700 clamp(1.5rem, 3.4vw, 3rem)/1.15 var(--font-display); letter-spacing: -.01em; }
+.email button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.status { min-height: 1.5em; }
+.links { display: flex; flex-wrap: wrap; gap: .1rem 1.75rem; }
+
+.foot { position: absolute; left: var(--edge); right: var(--edge); bottom: calc(100lvh - 100svh + 1.25rem); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; font-size: 1.0625rem; }
+.foot a { display: inline-flex; align-items: center; gap: .3em; font-weight: 700; }
+
+@media (max-width: 47.5rem) {
+  .title { font-size: 21vw; top: 13vh; }
+  .reach { top: 56%; }
+}

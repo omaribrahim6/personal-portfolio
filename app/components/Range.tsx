@@ -40,13 +40,15 @@ export default function Range() {
       names.style.opacity = String(span(.6, 1, local.enter) * span(.35, 0, local.leave))
       // Nearest first. A name that would sit on top of a nearer one fades out.
       const taken: [number, number][] = []
+      const texts = entries.map(entry => entry.firstElementChild!.getBoundingClientRect()).filter(box => box.bottom > 0 && box.top < t.h)
       for (let row = peaks.ridges.length - 1; row >= 0; row--) {
         const ridge = peaks.ridges[row], { base, scale, far } = stand(row, reading.at), name = names.children[row] as HTMLElement
         const x = ridge.peak * t.w, y = (1 - base - ridge.height * scale * 1.35) * t.h
         const here = span(row - .35, row + .05, reading.at)
         const room = here > 0 ? taken.reduce((least, [tx, ty]) => Math.abs(tx - x) > 112 ? least : Math.min(least, span(13, 21, Math.abs(ty - y))), 1) : 0
         if (here > 0) taken.push([x, y])
-        const shown = here * room * (1 - far * .35) * span(ridges.length + .2, ridges.length - .4, reading.at)
+        const clear = texts.some(box => x < box.right && x + 110 > box.left && y - 34 < box.bottom && y > box.top - 10) ? 0 : 1
+        const shown = here * room * clear * (1 - far * .35) * span(ridges.length + .2, ridges.length - .4, reading.at)
         name.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
         name.style.opacity = shown.toFixed(3)
         name.style.visibility = shown > .05 ? 'visible' : 'hidden'
