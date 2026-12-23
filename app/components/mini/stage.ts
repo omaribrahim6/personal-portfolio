@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 export type Behavior = 'watch' | 'listen' | 'think' | 'talk'
 export type Framing = 'bust' | 'waist' | 'full'
-export type Light = 'night' | 'dawn'
+export type Light = 'studio' | 'night' | 'dawn'
 
 const MODEL = '/models/omar-rigged.glb'
 
@@ -32,6 +32,7 @@ const FRAMES: Record<Framing, { at: [number, number, number]; look: [number, num
 }
 
 const LIGHTS: Record<Light, { sky: string; ground: string; key: string; from: [number, number, number]; fill: number; strength: number }> = {
+  studio: { sky: '#ffffff', ground: '#e8b9a4', key: '#fff3e2', from: [-1.4, 1.9, 2.1], fill: 2.0, strength: 2.4 },
   night: { sky: '#cfd4ff', ground: '#4a2f78', key: '#ffd0b4', from: [1.2, 1.6, 2.2], fill: 1.35, strength: 2.1 },
   dawn: { sky: '#fff4e2', ground: '#8f88d6', key: '#fff2d6', from: [1.8, 1.9, 1.6], fill: 2.2, strength: 2.3 },
 }

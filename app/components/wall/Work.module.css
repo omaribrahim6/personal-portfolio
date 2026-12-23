@@ -1,0 +1,61 @@
+.project {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(9rem, 13vw, 12.5rem) var(--edge) 0;
+  overflow-x: clip;
+}
+.project[data-look='mamdani'] { background: var(--color-yellow); }
+.project[data-look='clascade'] { background: var(--color-sky); grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+.project[data-look='revenant'] { background: var(--color-plum); color: var(--color-pink); }
+.project[data-look='queryforge'] { background: var(--color-bone); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.top { position: absolute; top: 0; left: 0; width: 100%; height: 0; }
+
+.heading { grid-column: 1 / -1; margin-bottom: 1.4rem; font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 600; letter-spacing: -.01em; }
+.name {
+  grid-column: 1 / -1;
+  margin-left: -.02em;
+  font-size: min(calc((100vw - 2 * var(--edge)) / var(--ems)), 13rem);
+  white-space: nowrap;
+}
+.project[data-look='clascade'] .name { text-align: right; }
+
+.copy { position: relative; display: grid; align-content: start; gap: 1rem; margin-top: clamp(1.8rem, 3vw, 2.8rem); max-width: 33rem; }
+.award { font-size: clamp(1.3rem, 1.9vw, 1.65rem); font-weight: 700; line-height: 1.18; letter-spacing: -.015em; text-wrap: balance; }
+.tags { font-size: .97rem; font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 1rem .9rem; margin-top: .6rem; }
+.project[data-look='clascade'] .copy { grid-area: 2 / 2; }
+.project[data-look='clascade'] .stage { grid-area: 2 / 1; }
+
+.stage { position: relative; margin-top: clamp(1.8rem, 3vw, 2.8rem); }
+.slot { height: clamp(34rem, 45vw, 42rem); }
+.idea { max-width: 24rem; font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+.lead { grid-column: 1 / -1; display: block; height: 0; margin: clamp(4.4rem, 6vw, 6rem) 0 clamp(6rem, 9vw, 9rem); }
+
+.project[data-look='mamdani'] .idea { position: absolute; left: 1rem; bottom: 7rem; width: 15rem; }
+.project[data-look='clascade'] .idea { position: absolute; left: 0; bottom: 2rem; width: 17rem; }
+.project[data-look='revenant'] .idea { margin: 0 0 6.4rem auto; }
+.project[data-look='revenant'] .slot { height: clamp(30rem, 40vw, 37rem); }
+
+/* The billboard takes the whole wall, with the words under it. */
+.project[data-look='queryforge'] .stage { grid-area: 2 / 1 / 3 / -1; margin-top: 6.4rem; }
+.project[data-look='queryforge'] .slot { height: clamp(16rem, 29vw, 27rem); }
+.project[data-look='queryforge'] .idea { grid-area: auto; position: absolute; right: 0; top: calc(100% + 8.6rem); width: 21rem; }
+.project[data-look='queryforge'] .copy { grid-area: 3 / 1; margin-top: 8.6rem; }
+.project[data-look='queryforge'] .links a { --face: var(--color-yellow); --side: #b3830a; }
+
+@media (max-width: 899px) {
+  .project, .project[data-look] { display: flow-root; padding-top: 9.5rem; }
+  .project[data-look='clascade'] .name { text-align: left; }
+  .stage, .project[data-look='queryforge'] .stage { margin-top: 3.4rem; }
+  .project .idea, .project[data-look] .idea { position: static; width: auto; max-width: 21rem; margin: 0 0 1.4rem; }
+  .project[data-look='revenant'] .idea { margin-bottom: 6rem; }
+  .project[data-look='queryforge'] .idea { margin-bottom: 5rem; }
+  .slot { height: 30rem; }
+  .project[data-look='revenant'] .slot { height: 25rem; }
+  .project[data-look='queryforge'] .slot { height: 13rem; }
+  .project[data-look='queryforge'] .copy { margin-top: 6rem; }
+}

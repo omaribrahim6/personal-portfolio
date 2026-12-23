@@ -1,27 +1,20 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Hanken_Grotesk, Michroma } from 'next/font/google'
+import { Gasoek_One, Radio_Canada_Big } from 'next/font/google'
 import './globals.css'
 
-// A soft, slightly odd serif for the big words, in the spirit of a painted paperback cover.
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz', 'SOFT', 'WONK'],
-  variable: '--font-fraunces',
-  display: 'swap',
-})
-
-const hanken = Hanken_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-hanken',
-  display: 'swap',
-})
-
-// Wide, squared capitals for captions and coordinates.
-const michroma = Michroma({
+// Cast blocks with hardly any holes in them: flat enough on top for a ball to bounce on. The 3D letters
+// of the name are cut from the same face (scripts/bake-letters.mjs).
+const gasoek = Gasoek_One({
   weight: '400',
   subsets: ['latin'],
-  variable: '--font-michroma',
+  variable: '--font-gasoek',
+  display: 'swap',
+})
+
+// Drawn for Radio-Canada. He is in Ottawa; so is some of it.
+const radio = Radio_Canada_Big({
+  subsets: ['latin'],
+  variable: '--font-radio',
   display: 'swap',
 })
 
@@ -71,8 +64,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#11123a',
-  colorScheme: 'dark',
+  themeColor: '#ef3b1d',
 }
 
 export default function RootLayout({
@@ -81,7 +73,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${hanken.variable} ${michroma.variable}`}>
+    <html lang="en" className={`${gasoek.variable} ${radio.variable}`}>
       <body>
         {children}
       </body>

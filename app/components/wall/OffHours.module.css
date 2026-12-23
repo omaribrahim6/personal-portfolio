@@ -1,0 +1,61 @@
+.off { position: relative; padding: clamp(8.5rem, 11vw, 11rem) var(--edge) 6rem; background: var(--color-mint); }
+.top { position: absolute; top: 0; left: 0; width: 100%; }
+
+.head { display: grid; grid-template-columns: auto minmax(0, 21rem); justify-content: space-between; align-items: end; gap: 1.6rem 3rem; margin-bottom: clamp(3rem, 5vw, 5rem); }
+.head h2 { font-size: clamp(3rem, 12.6vw, 12.4rem); line-height: .78; color: var(--color-green); }
+.head p { font-size: 1.125rem; }
+
+.interest { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(3rem, 6vw, 6rem); align-items: center; }
+.interest[data-side='right'] .figure { order: 2; }
+.figure { height: clamp(25rem, 34vw, 31rem); margin-top: 3.4rem; }
+.interest[data-id='outdoors'] .figure { height: clamp(27rem, 37vw, 34rem); }
+.run { order: 3; grid-column: 1 / -1; height: 0; margin: clamp(7.6rem, 9.6vw, 9rem) 0 clamp(2.6rem, 3.6vw, 3.4rem); }
+
+.copy { position: relative; display: grid; align-content: center; justify-items: start; gap: .9rem; }
+.copy h3 { font-size: clamp(2.2rem, 4.2vw, 3.9rem); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
+.copy > p { max-width: 31rem; font-size: 1.1rem; }
+.outfits { display: flex; flex-wrap: wrap; gap: .9rem; padding-block: .3rem .5rem; }
+.outfits button[aria-pressed='true'] { --face: var(--color-yellow); --side: #b8860c; }
+.links { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; }
+
+.interest[data-id='soccer'] { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4.4fr); }
+.pitch { align-self: end; }
+:global([data-machine='off']) .interest { display: block; margin-bottom: 5rem; }
+.goal { height: clamp(10rem, 15vw, 14rem); margin-bottom: 2.6rem; }
+
+/* Prints, each held up by one pin. */
+.prints { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.1rem; margin-top: 1rem; }
+.print { position: relative; width: clamp(6.6rem, 9.2vw, 8.6rem); padding: .42rem .42rem .4rem; background: #fffaf2; box-shadow: 1px 1px 1px rgb(0 0 0 / .18), 5px 9px 10px rgb(0 0 0 / .22); transform-origin: 50% .3rem; rotate: -2.5deg; transition: rotate .4s cubic-bezier(.3, 1.8, .5, 1); }
+.print[data-i='1'] { rotate: 1.8deg; margin-top: .5rem; }
+.print[data-i='2'] { rotate: -1deg; }
+.print[data-i='3'] { rotate: 2.6deg; margin-top: .4rem; }
+.print:hover, .print:focus-visible { rotate: 0deg; }
+.print::before { content: ''; position: absolute; left: 50%; top: -.32rem; width: .8rem; height: .8rem; margin-left: -.4rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffa08c, var(--color-tomato) 45%, #a5230d); box-shadow: 3px 4px 3px rgb(0 0 0 / .3); }
+.print[data-i='1']::before { background: radial-gradient(circle at 34% 30%, #8fa0ff, var(--color-cobalt) 45%, #12279c); }
+.print[data-i='3']::before { background: radial-gradient(circle at 34% 30%, #fff0b8, var(--color-yellow) 45%, #b8860c); }
+.print img { display: block; width: 100%; object-fit: cover; }
+.print span { display: block; margin-top: .3rem; font-size: .84rem; font-weight: 500; line-height: 1.15; }
+.more { align-self: center; }
+
+.sheet { margin: auto; max-width: min(94vw, 72rem); max-height: 94svh; background: none; overflow: visible; }
+.sheet::backdrop { background: rgb(27 20 18 / .88); }
+.sheet figure { padding: .8rem .8rem .7rem; background: #fffaf2; }
+.sheet img { display: block; max-width: 100%; max-height: calc(94svh - 6rem); margin-inline: auto; }
+.sheet figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .6rem; font-weight: 600; }
+.sheetNav { display: flex; align-items: center; gap: .3rem; flex: none; font-variant-numeric: tabular-nums; }
+.sheetNav button { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .4rem; }
+.sheetNav button:hover { background: var(--color-ink); color: var(--color-bone); }
+
+@media (max-width: 899px) {
+  .head { display: block; }
+  .head h2 { font-size: calc((100vw - 2 * var(--edge)) / 3.9); }
+  .head p { margin-top: 1.2rem; }
+  .interest, .interest[data-id='soccer'] { display: flex; flex-direction: column; align-items: stretch; }
+  .copy { order: 1; margin-bottom: 1rem; }
+  .figure, .interest[data-side='right'] .figure { order: 2; height: 22rem; margin-inline: 1rem; }
+  .interest[data-id='outdoors'] .figure { height: 23rem; }
+  .run { order: 3; margin: 7.4rem 0 3.4rem; }
+  .pitch { order: 3; align-self: stretch; }
+  .goal { height: 9rem; width: 62%; margin: 7rem 0 2rem auto; }
+  .print { width: 6.3rem; }
+}

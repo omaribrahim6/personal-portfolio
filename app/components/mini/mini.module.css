@@ -1,10 +1,10 @@
 /* ------------------------------------------------------------------ the corner */
 
 .dock {
-  --size: clamp(118px, 13vw, 172px);
+  --size: clamp(92px, 8.4vw, 122px);
   position: fixed;
-  right: 0;
-  bottom: 0;
+  right: clamp(14px, 1.8vw, 26px);
+  bottom: clamp(16px, 1.9vw, 28px);
   z-index: 72;
   width: var(--size);
   height: var(--size);
@@ -12,9 +12,12 @@
   transition: transform .9s cubic-bezier(.3, 1.45, .45, 1), opacity .3s ease;
 }
 
-/* Not loaded yet, away on the beach, or making room: he is below the edge of the screen. */
+/* Somebody is reading: he makes himself small. */
+.dock[data-small='true']:where(:not(:hover, :focus-within)) { transform: scale(.62); }
+
+/* Not loaded yet, away at the bottom of the page, or making room: he is below the edge of the screen. */
 .dock[data-hidden='true'] {
-  transform: translate(28%, 112%);
+  transform: translate(20%, 150%);
   transition: transform .45s cubic-bezier(.6, 0, .8, .4);
   pointer-events: none;
 }
@@ -33,35 +36,43 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-top-left-radius: 100%;
+  border-radius: 50%;
   -webkit-tap-highlight-color: transparent;
   transform-origin: 100% 100%;
   transition: transform .45s cubic-bezier(.22, 1, .36, 1);
 }
 .launcher:hover { transform: scale(1.04); }
-.launcher:focus-visible { outline-offset: -6px; }
+.launcher:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 5px; border-radius: 50%; }
 
-/* A low moon: coral at night, paler once the sky is. Rings like the ones around the real one. */
-.moon {
+/* A porthole: a yellow plate in a bone rim, with four bolts. */
+.porthole {
   position: absolute;
   inset: 0;
-  border-top-left-radius: 100%;
-  background:
-    repeating-radial-gradient(circle at 100% 100%, transparent 0 21px, rgba(255, 244, 224, .16) 21px 22px),
-    radial-gradient(circle at 100% 100%, #ffd2a6 0%, #f9986f 42%, #ee6d5f 72%, #d9485a 100%);
-  box-shadow: 0 0 0 1px rgba(255, 210, 170, .35), 0 0 46px rgba(246, 134, 106, .38);
-  transition: filter .8s ease;
+  border: .5rem solid var(--color-bone);
+  border-radius: 50%;
+  background: var(--color-yellow);
+  box-shadow: inset 3px 5px 0 rgb(0 0 0 / .2), 0 1px 0 #b9ae9b, 0 2px 0 #b9ae9b, 0 3px 0 #b9ae9b, 0 4px 0 #b9ae9b, 7px 13px 12px rgb(0 0 0 / .32);
 }
-.dock[data-dawn='true'] .moon { filter: saturate(.9) brightness(1.06); }
+.porthole::before {
+  content: '';
+  position: absolute;
+  inset: -.36rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 2.4%, #8d8375 2.4%, transparent 2.6%), radial-gradient(circle at 50% 97.6%, #8d8375 2.4%, transparent 2.6%),
+    radial-gradient(circle at 2.4% 50%, #8d8375 2.4%, transparent 2.6%), radial-gradient(circle at 97.6% 50%, #8d8375 2.4%, transparent 2.6%);
+}
 
-/* He is taller than his moon, and his hand goes wide when he waves: the seat overhangs it on every side. */
+/* He is taller than his porthole, and his hand goes wide when he waves: the seat overhangs it on every side. */
 .seat {
   position: absolute;
-  right: -22%;
-  bottom: -14%;
+  right: -14%;
+  bottom: 5%;
   display: block;
-  width: 140%;
-  height: 132%;
+  width: 128%;
+  height: 126%;
+  border-radius: 0 0 50% 50% / 0 0 44% 44%;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -86,12 +97,12 @@
   gap: 6px;
   padding: 7px 12px;
   border-radius: 999px;
-  background: var(--color-cream);
+  background: var(--color-bone);
   color: var(--color-ink);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5);
   pointer-events: none;
   opacity: 0;
   transform: translateX(8px);
@@ -101,7 +112,7 @@
 .hint kbd {
   padding: 2px 5px;
   border-radius: 5px;
-  background: rgba(11, 12, 40, .12);
+  background: rgb(27 20 18 / .12);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 10.5px;
 }
@@ -114,16 +125,16 @@
   max-width: min(260px, 62vw);
   padding: 12px 14px;
   border-radius: 18px 18px 4px 18px;
-  background: var(--color-cream);
+  background: var(--color-bone);
   color: var(--color-ink);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14.5px;
+  line-height: 1.35;
   text-align: left;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5);
   animation: bubble .55s cubic-bezier(.22, 1, .36, 1) both;
 }
 
-/* ------------------------------------------------------------------ the beach */
+/* ---------------------------------------------------- the bottom of the page */
 
 .beach {
   position: absolute;
@@ -139,18 +150,6 @@
 .beach[data-here='true'] { opacity: 1; pointer-events: auto; }
 .beach .seat { inset: 0; width: 100%; height: 100%; }
 
-/* The shadow he throws toward you, away from the sun. */
-.footing {
-  position: absolute;
-  left: 12%;
-  bottom: 3%;
-  width: 70%;
-  height: 8%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(20, 21, 74, .45), rgba(20, 21, 74, 0));
-  transform: translate(-14%, 30%) skewX(-40deg);
-}
-
 .invite {
   position: absolute;
   left: 78%;
@@ -160,8 +159,10 @@
   gap: .5em;
   padding: .45rem .7rem;
   border-radius: 999px 999px 999px 0;
-  background: #14154a;
-  color: var(--color-cream);
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
   opacity: 0;
   transform: translateY(.4rem);
@@ -174,18 +175,18 @@
 
 /* Mamdani's chat panel: the same box, measurements and motion. Only the colours are this site's. */
 .chat {
-  --panel: #10113a;
-  --panel-2: #181a4c;
-  --line: rgba(242, 236, 219, .1);
-  --line-2: rgba(242, 236, 219, .2);
-  --ink: var(--color-cream);
-  --ink-2: rgba(242, 236, 219, .76);
-  --ink-3: rgba(242, 236, 219, .52);
-  --black: var(--color-cream);
-  --on-black: var(--color-ink);
-  --accent: var(--color-coral);
-  --good: #5fd39a;
-  --bad: #ffb7a0;
+  --panel: #fffaf2;
+  --panel-2: #f3eadb;
+  --line: rgb(27 20 18 / .14);
+  --line-2: rgb(27 20 18 / .34);
+  --ink: var(--color-ink);
+  --ink-2: rgb(27 20 18 / .8);
+  --ink-3: rgb(27 20 18 / .66);
+  --black: var(--color-ink);
+  --on-black: var(--color-bone);
+  --accent: var(--color-tomato);
+  --good: #1f9a5f;
+  --bad: #a8240c;
   --ease: cubic-bezier(.22, 1, .36, 1);
 
   position: fixed;
@@ -200,12 +201,12 @@
   height: min(740px, calc(100dvh - 32px));
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 16px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 13.5px;
-  line-height: 1.5;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  font-size: 15px;
+  line-height: 1.45;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5);
   /* It grows out of the corner he lives in, and goes back into it a little faster. */
   clip-path: circle(0% at 100% 100%);
   visibility: hidden;
@@ -279,13 +280,13 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel-2);
-  font-size: 13px;
+  font-size: 14.5px;
   text-align: left;
   transition: border-color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
 }
 .list button:hover, .list button:focus-visible { border-color: var(--line-2); background: var(--panel); transform: translateX(3px); }
 
-.note { color: var(--ink-3); font-size: 11.5px; line-height: 1.45; }
+.note { color: var(--ink-3); font-size: 13px; line-height: 1.4; }
 .note a { border-bottom: 1px solid currentColor; }
 
 .msg { max-width: 100%; animation: msg .45s var(--ease) both; }
@@ -333,7 +334,6 @@
   height: 132px;
   margin-top: -20px;
   overflow: hidden;
-  background: radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
   pointer-events: none;
 }
 .behind {
@@ -413,8 +413,8 @@
     max-width: none;
     height: min(480px, calc(100vh - 96px));
     height: min(480px, calc(100dvh - 96px));
-    border-radius: 24px;
-    font-size: 13px;
+    border-radius: 14px;
+    font-size: 14.5px;
   }
   .head { padding: 10px 10px 10px 14px; }
   .scroll { gap: 12px; padding: 14px 14px 22px; mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }

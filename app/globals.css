@@ -1,122 +1,114 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Night */
-  --color-ink: #0b0c28;
-  --color-night: #11123a;
-  --color-indigo: #232080;
-  --color-ultra: #3b47bd;
-  --color-peri: #8e9cee;
-  --color-lilac: #d6d4f2;
-  /* Light */
-  --color-coral: #f6866a;
-  --color-ember: #d9485a;
-  --color-gold: #f6b455;
-  --color-cream: #f2ecdb;
+  /* The tins of paint. The machine's copy of this list is in app/components/machine/kit.ts. */
+  --color-tomato: #ef3b1d;
+  --color-pink: #ffb3c9;
+  --color-yellow: #ffc31f;
+  --color-sky: #8fcbf4;
+  --color-green: #0d5a42;
+  --color-mint: #a9e2c0;
+  --color-cobalt: #1f3ee0;
+  --color-plum: #3c1236;
+  --color-bone: #f6efe3;
+  --color-ink: #1b1412;
 
-  --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
-  --font-label: var(--font-michroma), var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-gasoek), 'Arial Black', Impact, sans-serif;
+  --font-sans: var(--font-radio), system-ui, sans-serif;
 }
 
 @layer base {
   :root {
-    /* The one margin everything hangs from: the header, the name, every title and every column. */
-    --edge: max(clamp(1.25rem, 3.4vw, 3rem), calc((100vw - 84rem) / 2));
+    /* The one margin everything hangs from. */
+    --edge: max(clamp(1.75rem, 4.2vw, 3.75rem), calc((100vw - 88rem) / 2));
   }
 
   html {
     overflow-x: clip;
-    background: var(--color-night);
+    background: var(--color-tomato);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    scrollbar-color: var(--color-bone) var(--color-ink);
   }
 
   body {
     min-height: 100svh;
     overflow-x: clip;
-    background: var(--color-night);
-    color: var(--color-cream);
+    background: var(--color-tomato);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.6;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Anchors land below the fixed header. */
-  [id] { scroll-margin-top: 5.5rem; }
+  [id]:not([data-wall]) { scroll-margin-top: 5rem; }
 
-  ::selection { background: var(--color-coral); color: var(--color-ink); }
+  ::selection { background: var(--color-ink); color: var(--color-bone); }
 
   :where(a, button, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 3px solid currentColor;
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: 3px;
   }
 
   button { cursor: pointer; }
   button:disabled { cursor: default; }
-
-  html { scrollbar-color: #3a3a8c var(--color-ink); }
 }
 
 @layer components {
-  /* Small wide capitals: the captions under the paintings. */
-  .label {
-    font-family: var(--font-label);
-    font-size: .65rem;
-    line-height: 1.5;
-    letter-spacing: .2em;
+  /* Only makes sense with the machine running. */
+  [data-machine='off'] .machine-only { display: none; }
+
+  /* Painted on the wall in the same letters the machine is built from. */
+  .sign {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: .86;
+    letter-spacing: -.005em;
     text-transform: uppercase;
+    text-wrap: balance;
   }
 
   .measure { margin-inline: var(--edge); }
 
-  /* Text links: a rule that fills in from the left, and an arrow that leans the way it is going. */
+  /* A link on the wall: underlined by hand, thicker when you mean it. */
   .go {
     display: inline-flex;
     align-items: center;
-    gap: .4em;
-    padding-block: .3em;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-    transition: color .25s ease, background-size .35s ease;
+    gap: .35em;
+    padding-block: .2em;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: .28em;
+    transition: text-underline-offset .2s ease, text-decoration-thickness .2s ease;
   }
-  .go svg { flex: none; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
-  .go:hover, .go:focus-visible { color: var(--accent, var(--color-coral)); }
-  .go:hover svg, .go:focus-visible svg { transform: translate(2px, -2px); }
-  .go[data-down]:hover svg, .go[data-down]:focus-visible svg { transform: translateY(3px); }
+  .go:hover { text-decoration-thickness: 4px; text-underline-offset: .22em; }
+  .go svg { flex: none; }
 
-  /* Filters: plain words, the chosen one underlined with light. */
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem 1.6rem;
+  /* A key you can press: it stands off the wall, lit from the same side as everything else. */
+  .key {
+    --face: var(--color-bone);
+    --side: #b9ae9b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5em;
+    min-height: 2.9rem;
+    padding: .5rem 1.1rem .55rem;
+    border-radius: .5rem;
+    background: var(--face);
+    color: var(--color-ink);
+    font-weight: 600;
+    line-height: 1.1;
+    box-shadow: 0 1px 0 var(--side), 0 2px 0 var(--side), 0 3px 0 var(--side), 0 4px 0 var(--side), 0 5px 0 var(--side), 7px 13px 10px rgb(0 0 0 / .28);
+    transition: transform .09s ease, box-shadow .09s ease;
   }
-  .filters button {
-    position: relative;
-    padding: .55rem 0;
-    color: inherit;
-    opacity: .58;
-    transition: opacity .25s ease, color .25s ease;
-  }
-  .filters button small { margin-left: .5em; font-size: 1em; opacity: .6; }
-  .filters button::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: .2rem;
-    height: 1px;
-    background: var(--accent, var(--color-coral));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
-  }
-  .filters button:hover { opacity: 1; }
-  .filters button[aria-pressed='true'] { opacity: 1; color: var(--accent, var(--color-coral)); }
-  .filters button[aria-pressed='true']::after { transform: scaleX(1); }
+  .key:hover { transform: translateY(1px); box-shadow: 0 1px 0 var(--side), 0 2px 0 var(--side), 0 3px 0 var(--side), 0 4px 0 var(--side), 6px 11px 9px rgb(0 0 0 / .28); }
+  .key:active, .key[aria-pressed='true'] { transform: translateY(4px); box-shadow: 0 1px 0 var(--side), 2px 4px 4px rgb(0 0 0 / .3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -127,3 +119,14 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Which tin something is painted from. */
+[data-paint='yellow'] { --paint: var(--color-yellow); }
+[data-paint='pink'] { --paint: var(--color-pink); }
+[data-paint='sky'] { --paint: var(--color-sky); }
+[data-paint='tomato'] { --paint: var(--color-tomato); }
+[data-paint='mint'] { --paint: var(--color-mint); }
+[data-paint='bone'] { --paint: var(--color-bone); }
+[data-paint='cobalt'] { --paint: var(--color-cobalt); }
+[data-paint='green'] { --paint: var(--color-green); }
+[data-paint='ink'] { --paint: var(--color-ink); }

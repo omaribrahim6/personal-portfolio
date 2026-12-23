@@ -5,7 +5,7 @@ import { MiniStage, type Behavior, type Framing, type Light } from '../component
 
 const BEHAVIORS: Behavior[] = ['watch', 'listen', 'think', 'talk']
 const FRAMINGS: Framing[] = ['bust', 'waist', 'full']
-const LIGHTS: Light[] = ['night', 'dawn']
+const LIGHTS: Light[] = ['studio', 'night', 'dawn']
 // Poses that stress the skin: what the cloth does when the arms go where they rarely will.
 const POSES: Record<string, Parameters<MiniStage['hold']>[0]> = {
   free: null,
@@ -24,7 +24,7 @@ export default function ModelLab() {
   const stage = useRef<MiniStage | null>(null)
   const [behavior, setBehavior] = useState<Behavior>('watch')
   const [framing, setFraming] = useState<Framing>('bust')
-  const [light, setLight] = useState<Light>('night')
+  const [light, setLight] = useState<Light>('studio')
   const [status, setStatus] = useState('loading…')
   const [pose, setPose] = useState('free')
 

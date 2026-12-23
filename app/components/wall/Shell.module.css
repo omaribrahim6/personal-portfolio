@@ -1,0 +1,4 @@
+.page { position: relative; }
+.edge { position: absolute; top: 0; left: var(--edge); }
+.skip { position: fixed; left: 1rem; top: 1rem; z-index: 100; padding: .7rem 1rem; background: var(--color-ink); color: var(--color-bone); transform: translateY(-200%); }
+.skip:focus { transform: none; }

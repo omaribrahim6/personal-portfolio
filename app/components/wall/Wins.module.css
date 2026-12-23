@@ -1,0 +1,29 @@
+.wins { position: relative; padding: clamp(8rem, 11vw, 11rem) var(--edge) clamp(5rem, 7vw, 7rem); background: var(--color-cobalt); color: var(--color-bone); }
+.top { position: absolute; top: 0; left: 0; width: 100%; }
+
+.head { display: grid; grid-template-columns: auto auto minmax(17rem, 1fr); gap: clamp(1.4rem, 2.6vw, 2.6rem); align-items: end; }
+.head h2 { font-size: clamp(6rem, calc(21vw - 4.4rem), 16.4rem); line-height: .76; color: var(--color-yellow); }
+.counter { padding: 1.2rem; }
+.counter i { display: block; width: clamp(9rem, 14vw, 13.5rem); height: clamp(6.4rem, 10vw, 9.6rem); }
+.about { display: grid; gap: 1rem; justify-items: start; max-width: 25rem; font-size: 1.125rem; }
+.legend { font-size: 1rem; font-weight: 600; }
+.legend li::before { content: ''; display: inline-block; width: 1.3rem; height: .5rem; margin-right: .6rem; vertical-align: .1rem; border-radius: 2px; background: var(--paint); }
+
+.lead { display: flow-root; height: 0; margin: clamp(4.6rem, 6.4vw, 6rem) 0 clamp(7rem, 9.4vw, 8.8rem); }
+
+.body { display: grid; grid-template-columns: clamp(20rem, 34vw, 31rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); }
+.win { position: relative; display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: start; min-height: 10.6rem; padding-bottom: 1.6rem; }
+.lamp { width: 2.4rem; height: 2.4rem; margin-top: .15rem; }
+.win h3 { max-width: 44rem; font-size: clamp(1.6rem, 2.7vw, 2.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -.028em; text-wrap: balance; }
+.event { margin-top: .4rem; font-size: 1.1rem; font-weight: 500; }
+.event b { font-weight: 700; color: var(--paint); }
+.detail { max-width: 35.5rem; margin-top: .2rem; }
+
+@media (max-width: 899px) {
+  .head { display: flex; flex-wrap: wrap; }
+  .head h2 { font-size: calc((100vw - 2 * var(--edge)) / 3.05); }
+  .counter i { width: 8.6rem; height: 6.2rem; }
+  .body { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 1.2rem; }
+  .win { grid-template-columns: 1fr; min-height: 11rem; padding-bottom: 2.4rem; }
+  .lamp { width: 1.4rem; height: 1.4rem; margin: 0 0 .5rem; }
+}

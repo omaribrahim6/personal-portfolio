@@ -126,14 +126,9 @@ export const roles: Role[] = [
   },
 ]
 
-export const roleFilters: [Category | 'all', string][] = [
-  ['all', 'everything'], ['experience', 'experience'], ['volunteer', 'volunteer'], ['education', 'education'],
-]
-
 /* ----------------------------------------------------------------- the work */
 
 export type Project = {
-  number: string
   title: string
   award: string
   description: string
@@ -142,23 +137,18 @@ export type Project = {
   demo?: string
   demoLabel?: string
   devpost?: string
-  /** The painted window beside each project: what it is called and what pressing it does. */
-  window: { scene: 'signal' | 'cascade' | 'trail' | 'reflection'; caption: string; action: [string, string] }
 }
 
 export const projects: Project[] = [
   {
-    number: '00',
     title: 'Mamdani',
     award: 'Hack the Hill III — Best Use of Gemini API',
     description: 'Point your phone at a pothole and talk to Mamdani, a 3D inspector who looks at the problem, asks what he needs to and files the report himself. Reports of the same problem collapse into one work order, neighbours back it up in a public feed, and the city sees it seconds later on a live dashboard: ranked, mapped and routed to a crew. Built with a team of four.',
     tags: ['Next.js', 'React', 'Gemini', 'Vertex AI', 'PostgreSQL', 'Tiger Data', 'Tripo'],
     github: 'https://github.com/omaribrahim6/mamdani',
     devpost: 'https://devpost.com/software/hi-kwzyut',
-    window: { scene: 'signal', caption: 'heard by the whole street', action: ['File the report', 'Clear the street'] },
   },
   {
-    number: '01',
     title: 'Clascade',
     award: 'cuHacking 2026 — Best Use of Gemini',
     description: 'Teachers upload the slide deck they already have and Clascade turns it into a collaborative 3D lesson the whole class moves through together in the browser. The teacher controls every phase from their own screen so no student can rush ahead, every generated fact is grounded in cited sources, and every scene is age-checked before students ever see it.',
@@ -166,25 +156,20 @@ export const projects: Project[] = [
     demo: 'https://clascade-page.vercel.app/',
     demoLabel: 'Case Study & Demos',
     devpost: 'https://devpost.com/software/clascade',
-    window: { scene: 'cascade', caption: 'learning in layers', action: ['Unfold the lesson', 'Fold the lesson'] },
   },
   {
-    number: '02',
     title: 'Revenant',
     award: 'GenAI Genesis 2026 — Winner, Moorcheh.ai Track',
     description: 'Won Canada\'s largest AI hackathon against 1,000+ hackers. Every company slowly loses its memory — the reasoning behind engineering decisions gets buried in Slack threads and pull requests. Revenant captures that reasoning as it happens, so two years later a developer can ask "why did we pick Postgres?" and get the original discussion back. Built in 36 hours.',
     tags: ['Next.js', 'FastAPI', 'Python', 'PostgreSQL', 'Redis', 'RAG', 'Docker'],
     devpost: 'https://devpost.com/software/revenent',
-    window: { scene: 'trail', caption: 'nothing lost in the thread', action: ['Trace the decision', 'Reset the trail'] },
   },
   {
-    number: '03',
     title: 'QueryForge',
     award: 'MindBridge AI Challenge',
     description: 'A natural-language-to-SQL agent that lets anyone query a database in plain English. Hit 98% accuracy across 172 test cases, including trick questions written specifically to break it. Runs entirely on CPU through Ollama with no external API, so data never leaves the machine and inference costs nothing.',
     tags: ['Python', 'DuckDB', 'Ollama', 'SQL', 'Local LLM'],
     github: 'https://github.com/omaribrahim6/QueryForge',
-    window: { scene: 'reflection', caption: 'a question becomes a query', action: ['Turn words into a query', 'Back to the question'] },
   },
 ]
 
@@ -199,8 +184,6 @@ export type Award = {
   mode: Mode
   project?: { label: string; href: string }
 }
-
-export const modes: Record<Mode, string> = { built: 'built it', broke: 'broke it', named: 'named' }
 
 export const awards: Award[] = [
   {
@@ -260,10 +243,6 @@ export const awards: Award[] = [
   },
 ]
 
-export const awardFilters: [Mode | 'all', string][] = [
-  ['all', 'everything'], ['built', 'built it'], ['broke', 'broke it'], ['named', 'named'],
-]
-
 /** Every hackathon and CTF on the list, and how many of them ended in a win or a placing (all of them). */
 export const competitions = awards.filter(award => award.mode !== 'named')
 
@@ -287,7 +266,7 @@ export type Interest = {
   /** Set large, above the words. */
   figure?: string
   body: string
-  /** Where one island holds several things, he changes into each in turn. */
+  /** Where there are several things in one, he changes into each in turn. */
   outfits?: { id: 'hike' | 'ski' | 'paddle'; label: string }[]
   links?: { label: string; href: string }[]
   photos: Photo[]
@@ -444,7 +423,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Node.js' },
       { name: 'FastAPI', receipts: [r.revenant] },
       { name: 'Tailwind CSS', receipts: [r.eof, r.site] },
-      { name: 'Framer Motion', receipts: [r.site] },
+      { name: 'Framer Motion' },
     ],
   },
   {
