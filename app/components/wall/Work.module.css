@@ -43,8 +43,8 @@
 /* The billboard takes the whole wall, with the words under it. */
 .project[data-look='queryforge'] .stage { grid-area: 2 / 1 / 3 / -1; margin-top: 6.4rem; }
 .project[data-look='queryforge'] .slot { height: clamp(16rem, 29vw, 27rem); }
-.project[data-look='queryforge'] .idea { grid-area: auto; position: absolute; right: 0; top: calc(100% + 8.6rem); width: 21rem; }
-.project[data-look='queryforge'] .copy { grid-area: 3 / 1; margin-top: 8.6rem; }
+.project[data-look='queryforge'] .idea { grid-area: auto; position: absolute; right: 0; top: calc(100% + clamp(8.6rem, 9.6vw, 11rem)); width: 21rem; }
+.project[data-look='queryforge'] .copy { grid-area: 3 / 1; margin-top: clamp(8.6rem, 9.6vw, 11rem); }
 .project[data-look='queryforge'] .links a { --face: var(--color-yellow); --side: #b3830a; }
 
 @media (max-width: 899px) {
