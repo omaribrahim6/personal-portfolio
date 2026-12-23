@@ -22,9 +22,10 @@
 .note { position: absolute; font: italic 700 1.5rem/1.2 var(--font-display); opacity: var(--shown, 0); pointer-events: none; }
 .report { left: 68%; top: 37%; }
 .street { left: 57%; top: 78%; }
-.first { left: 33%; top: 24%; }
-.second { left: 34%; top: 52%; }
-.third { left: 35%; top: 82%; }
+/* The falls are as wide as the window is tall. */
+.first { left: 53vh; top: 24%; }
+.second { left: 54.5vh; top: 52%; }
+.third { left: 56vh; top: 82%; }
 .asked { left: 58%; top: 11%; font-size: 1.75rem; }
 
 .words { position: absolute; inset: 0; pointer-events: none; }

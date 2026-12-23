@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import { ArrowUpRight, FileText, Globe } from 'lucide-react'
-import Painting from '../components/Painting'
 import { links } from '../content'
 import styles from './card.module.css'
 
-// Where the NFC card at events lands: the ridge from the first plate, and three ways in.
+// Where the NFC card at events lands: the first painting without its lettering, and three ways in.
 // This season's events are security ones, so the résumé here is the cyber one; the main site keeps the software one.
 const RESUME = '/resumes/cyber/resume.pdf'
 
@@ -32,35 +31,19 @@ const options = [
 export default function Card() {
   return (
     <main className={styles.card}>
-      <div className={styles.sky} aria-hidden="true"><i className={styles.moon} /></div>
-
-      <div className={styles.copy}>
-        <p className={styles.hello}>hi, my name is</p>
-        <h1 aria-label="Omar Ibrahim">
-          <span aria-hidden="true"><span>Omar</span></span>
-          <span aria-hidden="true"><span>Ibrahim</span></span>
-        </h1>
-        <p className={styles.lede}>A <strong>developer</strong> and <strong>security auditor</strong>.</p>
-
+      <h1>Omar<br />Ibrahim</h1>
+      <div className={styles.foot}>
+        <p>Developer and security auditor.<br />Software engineering at Carleton University.</p>
         <nav className={styles.options} aria-label="Where to next">
           {options.map(option => (
-            <a key={option.label} className={styles.option} href={option.href}
-              {...(option.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-              <span className={styles.icon}>{option.icon}</span>
-              <span className={styles.text}>
-                <b>{option.label}</b>
-                <small>{option.note}</small>
-              </span>
-              <ArrowUpRight className={styles.arrow} size={20} aria-hidden="true" />
+            <a key={option.label} href={option.href} {...(option.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+              {option.icon}
+              <span><b>{option.label}</b>{option.note}</span>
+              <ArrowUpRight size={22} aria-hidden="true" />
             </a>
           ))}
         </nav>
       </div>
-
-      <div className={styles.land} aria-hidden="true">
-        <Painting scene="ridge" className={styles.painting} />
-      </div>
-      <p className={`label ${styles.caption}`}><span>Software Engineering</span><span>Carleton University</span></p>
     </main>
   )
 }

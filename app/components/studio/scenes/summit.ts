@@ -86,11 +86,21 @@ void main() {
   float l3 = wash((shade - .74) * .05, .006, .5) * smoothstep(0., .2, dryUp * 1.5 - order - .42);
   float warm = smoothstep(.62, .30, rock.b + (nA.a - .5) * .4);
   vec3 stone = (CERULEAN * .20 + ULTRA * .20) * l1
-             + mix(ULTRA * .42 + ROSE * .05, PAYNES * .30 + SIENNA * .30, warm * .8) * l2
-             + mix(ULTRA * .40 + INDIGO * .26, INDIGO * .34 + UMBER * .24, warm) * l3;
+             + mix(ULTRA * .24 + PRUSSIAN * .16 + ROSE * .07, PAYNES * .30 + SIENNA * .30, warm * .8) * l2
+             + mix(ULTRA * .16 + PRUSSIAN * .20 + INDIGO * .20, INDIGO * .34 + UMBER * .24, warm) * l3;
   air *= 1. - solid; D *= 1. - solid * .97;
   stone += (ULTRA * .16 + CERULEAN * .14) * smoothstep(.05, .9, shade) * nA.a * dryUp;
   stone *= .70 + .62 * noise(Q * 1.1 + .3).r;
+  // The dark side is not one colour: ribs run down it, some hold snow, and light comes back up into it from the valley.
+  float face = smoothstep(.55, .85, shade);
+  vec2 rib = turn(-1.05) * (Q - at) + (nB.ba - .5) * .012;
+  float ribs = noise(rib * vec2(.35, 1.7) + .37).b, fine = noise(rib * vec2(.9, 5.) + .11).b;
+  stone *= mix(1., .62 + .95 * smoothstep(.62, .36, ribs), face);
+  stone *= 1. - .86 * face * smoothstep(.505, .525, ribs * .6 + fine * .4 + (nB.r - .5) * .06 + (.55 - pv.y) * .10) * smoothstep(.90, .70, pv.y);
+  vec2 fall_ = turn(1.0) * (Q - at) + (nB.ba - .5) * .012;
+  float hollow = noise(fall_ * vec2(.40, 2.1) + .6).b * .6 + noise(fall_ * vec2(1., 5.4) + .2).b * .4;
+  stone += (CERULEAN * .15 + ULTRA * .12) * (1. - smoothstep(.1, .4, shade)) * smoothstep(.515, .535, hollow + (nB.r - .5) * .05) * smoothstep(.86, .62, pv.y) * smoothstep(.0, .3, dryUp);
+  stone = mix(stone, stone * .55 + VIOLET * .16 + ROSE * .13, face * smoothstep(.62, .18, pv.y) * .75);
   D += air + stone * solid * low;
 
   // ---- the forest at its foot, coming out of the mist

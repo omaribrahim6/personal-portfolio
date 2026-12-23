@@ -40,6 +40,7 @@
     font-family: var(--font-sans);
     font-size: 1.1875rem;
     line-height: 1.5;
+    word-spacing: .05em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
