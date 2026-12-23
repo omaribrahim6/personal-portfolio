@@ -1,0 +1,8 @@
+.over {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: clip;
+  pointer-events: none;
+}
+.over canvas { position: absolute; top: 0; left: 0; will-change: transform; }
