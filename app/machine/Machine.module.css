@@ -1,0 +1,5 @@
+.page { position: relative; overflow: clip; }
+
+/* Over the words, so shadows fall across them; clicks go straight through. */
+.holder { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 5; }
+.canvas { position: absolute; top: 0; left: 0; display: block; will-change: transform; }
