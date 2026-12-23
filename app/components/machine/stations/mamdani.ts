@@ -76,7 +76,7 @@ export function mamdani(bench: Bench) {
   const filed = track.mark(() => sound.play('bell', 12, .8))
   track.wait(.32)
 
-  const face = faces(), tw = Math.min(250 * u, R * 13), th = tw * .54
+  const face = faces(), slot = desk.x + desk.w * .5 + R * .6, tw = Math.min(250 * u, R * 13, bench.width - 14 - slot), th = tw * .54
   const ticket = mesh(new THREE.BoxGeometry(tw, th, 3), [enamel, enamel, enamel, enamel, printed(print(tw, th, (c, w, h) => {
     const k = w / 250
     c.fillStyle = paint.bone; c.fillRect(0, 0, w, h)
@@ -118,7 +118,7 @@ export function mamdani(bench: Bench) {
       balls.instanceMatrix.needsUpdate = true
       const out = smooth(filed, filed + .55, time)
       ticket.visible = out > .01
-      ticket.position.set(desk.x + desk.w * .4 + (tw * .62) * out - tw * .1, -(desk.y + R * 1.6 + out * th * .3), deep * .5 + out * R * 2.2)
+      ticket.position.set(slot + tw * (out - .5), -(desk.y + R * 1.6 + out * th * .3), deep * .5 + out * R * 2.2)
       ticket.rotation.set(0, 0, out * -.06)
       dial.rotation.z = 1.1 - smooth(fell - .3, filed + .1, time) * 2.2
       const drive = smooth(fell + .25, fell + 1.9, time), x = s.r + 60 * k - drive * (s.r + 60 * k - hole + 30 * k)
