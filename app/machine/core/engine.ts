@@ -361,6 +361,7 @@ export class Machine {
     if (old) this.clear(old)
     this.view = { W: width, vh, Hc, pad, H }
     stage.scene.add(this.wall, this.ball)
+    stage.scene.matrixWorldAutoUpdate = false // done once a frame in draw(), for all three passes
     this.ballMesh.scale.setScalar(R)
     this.bands()
     this.resize()
@@ -546,6 +547,7 @@ export class Machine {
 
     const { renderer } = this
     renderer.info.reset()
+    stage.scene.updateMatrixWorld()
     this.camera.layers.set(0)
     stage.scene.overrideMaterial = this.cast
     renderer.setRenderTarget(this.shadowMap)

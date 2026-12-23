@@ -62,10 +62,11 @@ export default function MiniOmar({ away }: { away: boolean }) {
   const present = ready || flat
   const behavior: Behavior = streaming ? 'talk' : busy ? 'think' : open && input ? 'listen' : 'watch'
 
-  // Load the model only once the ball has played the opening, so he does not slow it down.
+  // Load the model once the ball has played the opening and the page is being read, not scrolled: unpacking him takes a moment.
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false, timer = 0
     const begin = async () => {
+      timer = 0
       try {
         // Asked first, so a browser without WebGL never downloads three.js only to be told no.
         if (!document.createElement('canvas').getContext('webgl2')) throw new Error('This browser has no WebGL 2.')
@@ -88,9 +89,17 @@ export default function MiniOmar({ away }: { away: boolean }) {
         if (!cancelled) setFlat(true)
       }
     }
-    const timer = window.setTimeout(begin, 6000)
+    const first = performance.now() + 6000
+    timer = window.setTimeout(begin, 6000)
+    const onScroll = () => {
+      if (!timer) return
+      window.clearTimeout(timer)
+      timer = window.setTimeout(begin, Math.max(700, first - performance.now()))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       cancelled = true
+      window.removeEventListener('scroll', onScroll)
       window.clearTimeout(timer)
       stage.current?.dispose()
       stage.current = null
