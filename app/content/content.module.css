@@ -1,0 +1,56 @@
+/* One lilac wall, with the tools standing on it as painted boards. */
+.wall { min-height: 100svh; background: var(--color-lilac); }
+.page { max-width: 52rem; margin-inline: auto; padding: 0 1.5rem 5rem; }
+
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.75rem; margin-bottom: clamp(3rem, 10vh, 6.5rem); }
+.home { font-family: var(--font-display); font-size: 1.2rem; }
+
+.title { margin-top: .75rem; font-family: var(--font-display); font-size: clamp(2.5rem, 8.4vw, 5rem); line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: break-word; }
+.lede { max-width: 38rem; margin-top: 1.25rem; font-size: 1.2rem; line-height: 1.45; }
+
+.tools { display: grid; gap: 1.75rem; margin-top: 3.25rem; }
+.tool, .copy, .text { box-shadow: 0 8px 0 var(--side), 16px 28px 20px -2px rgba(48, 24, 120, .42); }
+.tool {
+  --side: #cfae8c;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  border-radius: 6px;
+  background: var(--color-cream);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.tools li:nth-child(even) .tool { --side: #b87a0c; background: var(--color-marigold); }
+.tool:hover, .copy:hover { transform: translateY(2px); box-shadow: 0 6px 0 var(--side), 13px 23px 17px -2px rgba(48, 24, 120, .42); }
+.tool:active, .copy:active { transform: translateY(7px); box-shadow: 0 1px 0 var(--side), 4px 8px 7px -1px rgba(48, 24, 120, .42); }
+.tool svg { flex: none; }
+.tool > svg:last-child { margin-left: auto; transition: transform .3s var(--ease); }
+.tool:hover > svg:last-child { transform: translateX(4px); }
+.tool h2 { font-family: var(--font-display); font-size: clamp(1.35rem, 4vw, 1.9rem); line-height: 1.15; }
+.tool p { margin-top: .4rem; line-height: 1.4; }
+
+.prompt { margin-block: 2.5rem 3rem; }
+.copy {
+  --side: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  width: 100%;
+  min-height: 4rem;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.prompt [role='status'] { margin-block: 1.75rem 1.25rem; }
+.text { --side: #cfae8c; padding: 1.5rem; border-radius: 6px; background: var(--color-cream); overflow-wrap: anywhere; user-select: all; }
+
+.links { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+.note { margin-top: 1rem; font-size: .95rem; }
+
+@media (max-width: 40rem) {
+  .tool { gap: 1rem; padding: 1.35rem 1.15rem; }
+}

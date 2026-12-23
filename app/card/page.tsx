@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import { ArrowUpRight, FileText, Globe } from 'lucide-react'
-import Painting from '../components/Painting'
 import { links } from '../content'
 import styles from './card.module.css'
 
-// Where the NFC card at events lands: the ridge from the first plate, and three ways in.
+// Where the NFC card at events lands: his name on the wall, the ball, and three ways in.
 // This season's events are security ones, so the résumé here is the cyber one; the main site keeps the software one.
 const RESUME = '/resumes/cyber/resume.pdf'
 
@@ -24,7 +23,7 @@ function LinkedIn() {
 }
 
 const options = [
-  { href: '/', label: 'My website', note: 'projects, wins & my story', icon: <Globe size={22} />, external: false },
+  { href: '/', label: 'My website', note: 'projects, wins and my story', icon: <Globe size={22} />, external: false },
   { href: links.linkedin, label: 'LinkedIn', note: 'connect with me', icon: <LinkedIn />, external: true },
   { href: RESUME, label: 'Résumé', note: 'security-focused, one page', icon: <FileText size={22} />, external: true },
 ]
@@ -32,35 +31,26 @@ const options = [
 export default function Card() {
   return (
     <main className={styles.card}>
-      <div className={styles.sky} aria-hidden="true"><i className={styles.moon} /></div>
+      <h1 className={styles.name} aria-label="Omar Ibrahim">
+        <span aria-hidden="true">Omar</span>
+        <span aria-hidden="true">Ibrahim</span>
+      </h1>
+      <p className={styles.lede}>Developer and security auditor. Software Engineering at Carleton University.</p>
 
-      <div className={styles.copy}>
-        <p className={styles.hello}>hi, my name is</p>
-        <h1 aria-label="Omar Ibrahim">
-          <span aria-hidden="true"><span>Omar</span></span>
-          <span aria-hidden="true"><span>Ibrahim</span></span>
-        </h1>
-        <p className={styles.lede}>A <strong>developer</strong> and <strong>security auditor</strong>.</p>
-
-        <nav className={styles.options} aria-label="Where to next">
-          {options.map(option => (
-            <a key={option.label} className={styles.option} href={option.href}
-              {...(option.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-              <span className={styles.icon}>{option.icon}</span>
-              <span className={styles.text}>
-                <b>{option.label}</b>
-                <small>{option.note}</small>
-              </span>
-              <ArrowUpRight className={styles.arrow} size={20} aria-hidden="true" />
-            </a>
-          ))}
-        </nav>
-      </div>
-
-      <div className={styles.land} aria-hidden="true">
-        <Painting scene="ridge" className={styles.painting} />
-      </div>
-      <p className={`label ${styles.caption}`}><span>Software Engineering</span><span>Carleton University</span></p>
+      <nav className={styles.options} aria-label="Where to next">
+        <span className={styles.ball} aria-hidden="true"><i>OI</i></span>
+        {options.map(option => (
+          <a key={option.label} className={styles.option} href={option.href}
+            {...(option.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            {option.icon}
+            <span className={styles.text}>
+              <b>{option.label}</b>
+              <small>{option.note}</small>
+            </span>
+            <ArrowUpRight className={styles.arrow} size={22} aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
     </main>
   )
 }
