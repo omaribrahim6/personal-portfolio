@@ -1,34 +1,33 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Night */
-  --color-ink: #0b0c28;
-  --color-night: #11123a;
-  --color-indigo: #232080;
-  --color-ultra: #3b47bd;
-  --color-peri: #8e9cee;
-  --color-lilac: #d6d4f2;
-  /* Light */
-  --color-coral: #f6866a;
-  --color-ember: #d9485a;
-  --color-gold: #f6b455;
-  --color-cream: #f2ecdb;
+  /* The sheet, and what is left of it when it is only a little painted. */
+  --color-paper: #f8f7f3;
+  --color-damp: #e4ebee;
+  --color-line: #b9c8cf;
+  /* Ink: indigo and a touch of umber, never black. */
+  --color-ink: #172a3a;
+  --color-soft: #45596a;
+  /* Pigments. Scarlet is used once in each painting, and for whatever you can press. */
+  --color-prussian: #1f5878;
+  --color-hooker: #2f5f4c;
+  --color-scarlet: #b8321f;
 
-  --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
-  --font-label: var(--font-michroma), var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-alegreya), 'Iowan Old Style', Georgia, serif;
+  --font-sans: var(--font-alegreya-sans), 'Gill Sans', 'Trebuchet MS', sans-serif;
 }
 
 @layer base {
   :root {
-    /* The one margin everything hangs from: the header, the name, every title and every column. */
-    --edge: max(clamp(1.25rem, 3.4vw, 3rem), calc((100vw - 84rem) / 2));
+    /* The margin everything hangs from. */
+    --edge: clamp(1.25rem, 5vw, 5.5rem);
   }
 
   html {
     overflow-x: clip;
-    background: var(--color-night);
+    background: var(--color-paper);
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-line) var(--color-paper);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -36,87 +35,62 @@
   body {
     min-height: 100svh;
     overflow-x: clip;
-    background: var(--color-night);
-    color: var(--color-cream);
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-size: 1.1875rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Anchors land below the fixed header. */
-  [id] { scroll-margin-top: 5.5rem; }
-
-  ::selection { background: var(--color-coral); color: var(--color-ink); }
+  ::selection { background: var(--color-scarlet); color: var(--color-paper); }
 
   :where(a, button, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-scarlet);
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: 3px;
   }
 
   button { cursor: pointer; }
   button:disabled { cursor: default; }
-
-  html { scrollbar-color: #3a3a8c var(--color-ink); }
 }
 
 @layer components {
-  /* Small wide capitals: the captions under the paintings. */
-  .label {
-    font-family: var(--font-label);
-    font-size: .65rem;
-    line-height: 1.5;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-  }
-
-  .measure { margin-inline: var(--edge); }
-
-  /* Text links: a rule that fills in from the left, and an arrow that leans the way it is going. */
-  .go {
+  /* Links are underlined with one stroke of a brush, which is laid down again when you point at them. */
+  .stroke {
+    --stroke: var(--color-scarlet);
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: .4em;
+    gap: .3em;
     padding-block: .3em;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-    transition: color .25s ease, background-size .35s ease;
+    font-weight: 700;
   }
-  .go svg { flex: none; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
-  .go:hover, .go:focus-visible { color: var(--accent, var(--color-coral)); }
-  .go:hover svg, .go:focus-visible svg { transform: translate(2px, -2px); }
-  .go[data-down]:hover svg, .go[data-down]:focus-visible svg { transform: translateY(3px); }
-
-  /* Filters: plain words, the chosen one underlined with light. */
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem 1.6rem;
-  }
-  .filters button {
-    position: relative;
-    padding: .55rem 0;
-    color: inherit;
-    opacity: .58;
-    transition: opacity .25s ease, color .25s ease;
-  }
-  .filters button small { margin-left: .5em; font-size: 1em; opacity: .6; }
-  .filters button::after {
+  .stroke::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: .2rem;
-    height: 1px;
-    background: var(--accent, var(--color-coral));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    left: -.1em;
+    right: -.15em;
+    bottom: .06em;
+    height: .34em;
+    background: var(--stroke);
+    -webkit-mask: url('/paint/stroke.svg') 0 50% / 100% 100% no-repeat;
+    mask: url('/paint/stroke.svg') 0 50% / 100% 100% no-repeat;
+    clip-path: inset(0 0 0 0);
   }
-  .filters button:hover { opacity: 1; }
-  .filters button[aria-pressed='true'] { opacity: 1; color: var(--accent, var(--color-coral)); }
-  .filters button[aria-pressed='true']::after { transform: scaleX(1); }
+  .stroke:hover::after, .stroke:focus-visible::after { animation: lay .55s cubic-bezier(.3, .7, .2, 1); }
+  .stroke svg { flex: none; }
+  @keyframes lay { from { clip-path: inset(0 100% 0 0); } }
+
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

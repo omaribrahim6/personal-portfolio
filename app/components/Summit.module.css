@@ -1,0 +1,36 @@
+.summit { position: relative; height: 320vh; }
+.pin { position: sticky; top: 0; height: 100lvh; overflow: clip; }
+
+.name {
+  position: absolute;
+  left: calc(var(--edge) - .04em);
+  top: 12vh;
+  font: 900 min(15.6vw, 30vh)/.86 var(--font-display);
+  letter-spacing: -.025em;
+}
+.name span { display: block; width: max-content; }
+/* Once the sky is painted around them, the letters are the paper. */
+:global(.painted) .name span { color: transparent; }
+
+/* Written on the snow. It leaves with the first screen. */
+.foot {
+  position: absolute;
+  top: 0;
+  left: var(--edge);
+  right: var(--edge);
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: .75rem;
+  padding-bottom: 4vh;
+  pointer-events: none;
+}
+.foot > * { pointer-events: auto; }
+.lede { max-width: 33rem; font-size: 1.3125rem; line-height: 1.36; text-wrap: pretty; }
+.links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; }
+
+@media (max-width: 47.5rem) {
+  .name { top: 12svh; font-size: 24.5vw; }
+  .lede { font-size: 1.1875rem; }
+}

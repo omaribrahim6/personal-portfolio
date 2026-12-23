@@ -1,27 +1,21 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Hanken_Grotesk, Michroma } from 'next/font/google'
+import { Alegreya, Alegreya_Sans } from 'next/font/google'
 import './globals.css'
 
-// A soft, slightly odd serif for the big words, in the spirit of a painted paperback cover.
-const fraunces = Fraunces({
+// Drawn from the broad pen, so its strokes swell and thin the way a loaded brush does. Black for the names that
+// are left white in the painting. As on a map, anything that is water is set in the italic.
+const alegreya = Alegreya({
   subsets: ['latin'],
   style: ['normal', 'italic'],
-  axes: ['opsz', 'SOFT', 'WONK'],
-  variable: '--font-fraunces',
+  variable: '--font-alegreya',
   display: 'swap',
 })
 
-const hanken = Hanken_Grotesk({
+const alegreyaSans = Alegreya_Sans({
   subsets: ['latin'],
-  variable: '--font-hanken',
-  display: 'swap',
-})
-
-// Wide, squared capitals for captions and coordinates.
-const michroma = Michroma({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-michroma',
+  weight: ['400', '500', '700', '800'],
+  style: ['normal', 'italic'],
+  variable: '--font-alegreya-sans',
   display: 'swap',
 })
 
@@ -71,8 +65,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#11123a',
-  colorScheme: 'dark',
+  themeColor: '#f8f7f3',
+  colorScheme: 'light',
 }
 
 export default function RootLayout({
@@ -81,7 +75,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${hanken.variable} ${michroma.variable}`}>
+    <html lang="en" className={`${alegreya.variable} ${alegreyaSans.variable}`}>
       <body>
         {children}
       </body>
