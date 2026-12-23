@@ -44,3 +44,4 @@ The whole page is one marble machine, bolted to ten painted walls. A steel ball 
 - 2026-12-22: the ball pit ran at a few frames a second at first. Waking the loop from inside a frame started a second loop, and every ball added doubled them again. `wake()` now does nothing while a frame is running.
 - 2026-12-22: drawing was then the limit, at 350,000 to 700,000 triangles a frame. Loose balls and drawers that are out of sight are no longer drawn, and small rounded boxes have fewer facets: 56,000 to 207,000. On Intel Iris Xe at 1440x900, over the middle of the page, late frames went from 69% to 0.4%.
 - 2026-12-23: the red went from `#ef3b1d` to `#dc3216` so that white text on it passes WCAG AA (4.66 to 1, from 3.63).
+- 2026-12-23: resting balls no longer sink through the floor of the pit. The floor was only checked for the ones still moving, and their neighbours pushed the rest down.

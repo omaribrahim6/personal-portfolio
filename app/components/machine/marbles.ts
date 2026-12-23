@@ -23,6 +23,7 @@ export class Marbles {
   onKnock: ((speed: number) => void) | null = null
   private balls: Marble[] = []
   private next = 0
+  private calm = 0
   private matrix = new THREE.Matrix4()
   private cells = new Map<number, number[]>()
 
@@ -44,16 +45,22 @@ export class Marbles {
   add(x: number, y: number, vx = 0, vy = 0) {
     Object.assign(this.balls[this.next], { x, y, vx, vy, still: 0, live: true })
     this.next = (this.next + 1) % this.count
+    this.calm = 0
     this.bench.wake()
   }
   clear() { for (const b of this.balls) b.live = false; this.show() }
-  rouse() { for (const b of this.balls) b.still = 0; this.bench.wake() }
+  rouse() { this.calm = 0; for (const b of this.balls) b.still = 0; this.bench.wake() }
   get busy() { return this.balls.some(b => b.live && b.still < 30) }
 
   step(dt: number) {
     if (!this.busy && !this.finger) return false
     const steps = Math.max(2, Math.ceil(dt / .006)), h = dt / steps, g = this.bench.track.gravity * .62
+    const before = this.balls.map(b => [b.x, b.y])
     for (let s = 0; s < steps; s++) this.tick(h, g)
+    // A heap never quite stops trembling. Once nobody has gone anywhere for a while, it is a heap.
+    const moved = this.balls.some((b, i) => b.live && Math.abs(b.x - before[i][0]) + Math.abs(b.y - before[i][1]) > .3)
+    this.calm = moved ? 0 : this.calm + 1
+    if (this.calm > 24 && !this.finger) for (const b of this.balls) { b.still = 30; b.vx = b.vy = 0 }
     this.show()
     return true
   }
@@ -85,13 +92,16 @@ export class Marbles {
           }
         }
       }
-      if (b.still >= 30 && !this.finger) continue
-      for (const p of this.pegs) this.bump(b, p.x, p.y, p.r + r, p.hit)
-      if (this.finger) this.bump(b, this.finger.x, this.finger.y, this.finger.r + r, undefined, true)
-      for (const w of this.slopes) {
-        const ex = w.x2 - w.x1, ey = w.y2 - w.y1, t = Math.min(1, Math.max(0, ((b.x - w.x1) * ex + (b.y - w.y1) * ey) / (ex * ex + ey * ey)))
-        this.bump(b, w.x1 + ex * t, w.y1 + ey * t, r)
+      const resting = b.still >= 30 && !this.finger
+      if (!resting) {
+        for (const p of this.pegs) this.bump(b, p.x, p.y, p.r + r, p.hit)
+        if (this.finger) this.bump(b, this.finger.x, this.finger.y, this.finger.r + r, undefined, true)
+        for (const w of this.slopes) {
+          const ex = w.x2 - w.x1, ey = w.y2 - w.y1, t = Math.min(1, Math.max(0, ((b.x - w.x1) * ex + (b.y - w.y1) * ey) / (ex * ex + ey * ey)))
+          this.bump(b, w.x1 + ex * t, w.y1 + ey * t, r)
+        }
       }
+      // The neighbours can still push one that is resting, so the walls and the floor hold for everybody.
       if (b.x < this.left + r) { b.x = this.left + r; b.vx = Math.abs(b.vx) * bounce }
       if (b.x > this.right - r) { b.x = this.right - r; b.vx = -Math.abs(b.vx) * bounce }
       if (b.y > this.floor - r) {
@@ -99,6 +109,7 @@ export class Marbles {
         b.y = this.floor - r; b.vy = b.vy > 46 ? -b.vy * bounce * .8 : 0; b.vx *= 1 - 2.6 * h
       }
       if (b.y > this.drain) b.live = false
+      if (resting) continue
       b.still = Math.hypot(b.vx, b.vy) < 26 ? b.still + 1 / 2 : 0
       if (b.still >= 30) b.vx = b.vy = 0
     }
