@@ -147,6 +147,7 @@ float sdSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length
 /** For scenes with a forest in the distance. Needs \`uPines\`, the four spruces in public/paint/conifers.webp. */
 export const PINES = `
 uniform sampler2D uPines;
+vec2 GLADE = vec2(0.);     // no tree stands between these two, measured along the row
 /* A row of spruces standing on y = 0 of \`p\`, about \`s\` high. x: foliage, y: the darker second wash, z: trunk.
    \`fill\` is how much of the row is planted, \`grow\` how far up the paint has got. */
 vec3 pines(vec2 p, float s, float gap, int seed, float fill, float grow) {
@@ -156,8 +157,10 @@ vec3 pines(vec2 p, float s, float gap, int seed, float fill, float grow) {
   for (float k = -2.; k <= 2.; k++) {
     vec3 r = hash(vec2(id + k + 400., 7.), seed);
     if (fract(r.x * 7.13 + r.z) > fill) continue;
+    float stem = (id + k + .15 + .7 * r.y) * gap;
+    if (stem > GLADE.x && stem < GLADE.y) continue;
     float h = s * (.42 + .62 * r.x * r.x + .28 * r.z);
-    vec2 uv = vec2((p.x - (id + k + .15 + .7 * r.y) * gap) / (h * .5), p.y / h);
+    vec2 uv = vec2((p.x - stem) / (h * .5), p.y / h);
     if (abs(uv.x) > .5 || uv.y < 0. || uv.y > 1.) continue;
     uv.x = (r.z > .5 ? uv.x : -uv.x) + .5;
     vec4 t = textureLod(uPines, vec2((uv.x + floor(r.y * 3.999)) * .25, uv.y), max(0., log2(1024. / (h * uRes.y)) - .35));

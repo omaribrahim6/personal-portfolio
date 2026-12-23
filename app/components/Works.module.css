@@ -1,69 +1,41 @@
-.ground { --accent: var(--color-coral); }
+.work { position: relative; height: 270vh; }
+.work:first-child { height: auto; }
+.head { height: 92vh; display: flex; align-items: center; margin-inline: var(--edge); }
+.head h2 { font: 800 clamp(3.25rem, 8.6vw, 8.5rem)/.9 var(--font-display); letter-spacing: -.02em; scroll-margin-top: 40vh; }
+/* The heading takes its own screen, so the first project keeps the same length of scroll as the others. */
+.head + .pin { margin-bottom: 170vh; }
+.work:has(.head) { height: 362vh; }
+.work:has(.head) .pin { margin-bottom: 0; }
 
-.list {
-  padding-top: clamp(1rem, 3vw, 2.5rem);
-}
+.pin { position: sticky; top: 0; height: 100lvh; overflow: clip; }
+.copy { position: absolute; top: 50%; translate: 0 -50%; width: min(29rem, 100% - 2 * var(--edge)); }
+[data-side='left'] .copy { left: var(--edge); }
+[data-side='right'] .copy { right: var(--edge); }
+[data-side='low'] .copy { left: var(--edge); }
 
-.work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2.2rem, 5vw, 3rem);
-  align-items: center;
-  align-content: start;
-  isolation: isolate;
-  width: 100%;
-  padding-bottom: 5rem;
-  list-style: none;
-}
+.award { font-weight: 700; color: var(--color-soft); line-height: 1.3; }
+.copy h3 { margin-block: .3rem .9rem; font: 800 clamp(2.75rem, 5vw, 4.75rem)/.95 var(--font-display); letter-spacing: -.015em; }
+.tags { margin-top: .9rem; font: italic 500 1.125rem/1.35 var(--font-display); color: var(--color-soft); }
+.links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: .9rem; }
 
-.work > button { max-width: 22rem; justify-self: center; }
+/* Written on the water, so in the italic. */
+.note { position: absolute; font: italic 700 1.5rem/1.2 var(--font-display); opacity: var(--shown, 0); pointer-events: none; }
+.report { left: 68%; top: 37%; }
+.street { left: 57%; top: 78%; }
+.first { left: 33%; top: 24%; }
+.second { left: 34%; top: 52%; }
+.third { left: 35%; top: 82%; }
+.asked { left: 58%; top: 11%; font-size: 1.75rem; }
 
-.number {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem 1.4em;
-  margin-bottom: 1.2rem;
-}
-.number span:first-child { opacity: .6; }
-.number span:last-child { color: var(--color-gold); }
+.words { position: absolute; inset: 0; pointer-events: none; }
+.words span { display: block; width: max-content; }
+:global(.painted) .words span { color: transparent; }
+.ask { position: absolute; left: 46%; bottom: 58%; font: 800 clamp(1.75rem, 4.3vw, 4.25rem)/1.02 var(--font-display); letter-spacing: -.01em; }
+.answer { position: absolute; left: 46%; top: 58%; font: italic 700 clamp(1.625rem, 3.7vw, 3.75rem)/1.12 var(--font-display); }
 
-.copy h3 {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7.4vw, 6.2rem);
-  font-weight: 300;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-  line-height: .92;
-  letter-spacing: -.04em;
-  scroll-margin-top: 9rem;
-}
-
-.description {
-  max-width: 36rem;
-  margin-top: 1.5rem;
-  color: rgba(242, 236, 219, .86);
-  text-wrap: pretty;
-}
-
-/* Tools as a plain run of words, separated by slashes. */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: 36rem;
-  margin-top: 1.4rem;
-  font-size: .86rem;
-  color: var(--color-peri);
-}
-.tags li:not(:last-child)::after { content: '/'; margin: 0 .7em; opacity: .45; }
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem 1.8rem;
-  margin-top: 1.7rem;
-  font-size: .98rem;
-}
-
-@media (min-width: 860px) {
-  .work { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: clamp(3.5rem, 8vw, 8rem); }
-  .work > button { max-width: none; }
+@media (max-width: 47.5rem) {
+  .copy, [data-side] .copy { left: var(--edge); right: var(--edge); top: auto; bottom: 4svh; translate: none; width: auto; font-size: 1.0625rem; line-height: 1.4; }
+  .copy h3 { font-size: 2.6rem; margin-bottom: .5rem; }
+  .tags { font-size: 1rem; }
+  .note { font-size: 1.1875rem; }
 }

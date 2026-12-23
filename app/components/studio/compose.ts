@@ -54,14 +54,19 @@ void main() {
   vec2 off = -w.xy * (.7 + b.r) + slope * .010 * pool + (b.ra - .5) * .016 * pool;
 
   // Moving quickly wets the whole sheet: colour loosens and starts to run the way you are going.
-  float strand = noise(vec2(q.x * 1.7, .37)).b;
-  off.y += uFlow * (.25 + 1.5 * strand * strand) * .055;
+  float strand = noise(vec2(q.x * .8, .37)).r * .7 + noise(vec2(q.x * 3.3, .61)).b * .3;
+  float pull = uFlow * smoothstep(.25, .8, strand) * .050;
   off += (b.ba - .5) * uWet * .008;
   float lod = max(uWet * 2.1, pool * 2.2);
 
   vec2 at = uv + off * vec2(1. / asp, 1.);
   vec3 A, B = vec3(0.), P;
   A = textureLod(uA, at, lod).rgb;
+  if (abs(pull) > .0008) {
+    // Still wet, so it is dragged out rather than moved: each spot is a mix of what it slid over.
+    for (int i = 1; i < 6; i++) A += textureLod(uA, at + vec2(0., pull * float(i) / 5.), lod).rgb;
+    A /= 6.;
+  }
   P = A;
 
   if (uKind > 0) {
