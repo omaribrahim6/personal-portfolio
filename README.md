@@ -1,6 +1,6 @@
 # Portfolio
 
-Omar Ibrahim's portfolio, built with Next.js and TypeScript. The page is one night's walk from dusk to dawn: seven painted landscapes under a single sky, with the portfolio written on the ground between them. See [docs/dreamscape.md](docs/dreamscape.md) for the concept and how it is built.
+Omar Ibrahim's portfolio, built with Next.js and TypeScript. The page is one marble machine bolted to ten painted walls: a steel ball runs from the first letter of the name to the bottom, scrolling is the motor, and the whole thing exists to say hello. See [docs/machine.md](docs/machine.md) for the idea and how it is built.
 
 A small 3D Omar lives in the corner and answers questions about the work: see [docs/mini-omar.md](docs/mini-omar.md).
 
@@ -9,9 +9,9 @@ A small 3D Omar lives in the corner and answers questions about the work: see [d
 - Next.js 16 (App Router)
 - TypeScript
 - Tailwind CSS
-- Framer Motion
-- WebGL (a hand-written shader for the sky) and 2D canvas (the painted terrain)
-- three.js (only for mini Omar, loaded on demand) and the Gemini API (his answers)
+- three.js (the machine and mini Omar, both loaded after the page)
+- Web Audio (every sound is synthesised)
+- The Gemini API (mini Omar's answers)
 
 ## Getting Started
 
@@ -41,11 +41,10 @@ npm run start
 ## Where things are
 
 - `app/content.ts` — everything the site says: roles, projects, wins, tools, links
-- `app/components/sky/` — the sky shader and what it looks like over each chapter
-- `app/components/paint/` — the painted landscapes
-- `app/components/` — one component per chapter, plus the shell that ties scrolling to the sky
+- `app/components/wall/` — one component per chapter: the words, painted on their walls
+- `app/components/machine/` — the machine: the ball's track, the parts, and one station per wall
 - `app/components/mini/` and `app/api/ask/` — mini Omar, and the endpoint that answers for him
-- `scripts/` — how his model was generated, rigged and fixed up
+- `scripts/` — how his models and the letters of the name were made
 
 ## License
 

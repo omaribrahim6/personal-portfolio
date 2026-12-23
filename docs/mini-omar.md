@@ -67,3 +67,7 @@ Locally these go in `.env.local`. In production `docker-compose.yml` passes `GEM
 - Without WebGL, or if the model fails to load, a picture of him sits in the corner and behind the message box, and the chat still works. On the shore the painted figure stays where it was.
 - The corner and the beach are both real buttons with names. The chat is a labelled dialog; Escape closes it and returns focus to him; answers are announced as they arrive. On a touch screen opening it does not raise the keyboard.
 - There is no voice. It is text only.
+
+## History
+
+- 2026-12-22, branch `t3/insane-portfolio-redesign`: the site around him became the machine described in [machine.md](machine.md). The coral moon is now a yellow porthole, which shrinks while somebody is reading down the page. The shore is now the last wall, where he stands beside the email address. His stage gained a `studio` light to match. The chat, the model and the answers work as described above.
