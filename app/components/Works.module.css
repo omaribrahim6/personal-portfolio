@@ -42,4 +42,9 @@
   .first { left: 33%; top: 24%; }
   .second { left: 34%; top: 43%; }
   .third { display: none; }
+  .report { left: 60%; top: 38%; }
+  .street { left: 14%; top: 43%; }
+  /* The water starts between these two, so both have to be above the project. */
+  .ask { left: var(--edge); bottom: 74%; }
+  .answer { left: var(--edge); top: 31%; }
 }

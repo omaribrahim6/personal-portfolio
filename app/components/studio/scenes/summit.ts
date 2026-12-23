@@ -148,7 +148,7 @@ export default function summit(): Scene {
     prepare(stage) {
       const words = [...stage.el.querySelectorAll<HTMLElement>('[data-mask]')]
       const pinned = stage.el.querySelector('[data-pin]')!.getBoundingClientRect()
-      name = picture(stage.gl, letters(words, new DOMRect(pinned.left, pinned.top, stage.w, stage.h)), { mips: true }, name)
+      name = picture(stage.gl, letters(words, new DOMRect(pinned.left, pinned.top, stage.w, stage.h), stage.dpr), { mips: true }, name)
     },
     dress(program, stage, local, t) {
       if (born < 0) born = local.p > .05 || t.reduced ? t.time - 60 : t.time

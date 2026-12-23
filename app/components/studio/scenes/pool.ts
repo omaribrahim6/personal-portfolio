@@ -94,7 +94,7 @@ export default function pool(): Scene {
     id: 'pool', frag, passage: 'tide', images: { uPines: '/paint/conifers.webp' },
     prepare(stage) {
       const pin = stage.el.querySelector('[data-pin]')!.getBoundingClientRect(), frame = new DOMRect(pin.left, pin.top, stage.w, stage.h)
-      const words = (kind: string) => letters([...stage.el.querySelectorAll<HTMLElement>(`[data-${kind}]`)], frame)
+      const words = (kind: string) => letters([...stage.el.querySelectorAll<HTMLElement>(`[data-${kind}]`)], frame, stage.dpr)
       ask = picture(stage.gl, words('ask'), { mips: true }, ask)
       answer = picture(stage.gl, words('answer'), { mips: true }, answer)
       // The water starts halfway between the question and the answer.

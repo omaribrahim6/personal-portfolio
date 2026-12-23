@@ -26,7 +26,8 @@ export type Scene = {
 
 type Hung = { scene: Scene; program?: Program; extra?: Program[]; images?: Record<string, WebGLTexture>; loading?: boolean; prepared: number; soaked: number }
 
-const MAX_DPR = 1.5
+/** How many pixels to paint at most. A phone gets about two for each of its own, a large screen fewer than one. */
+const BUDGET = 2.05e6
 
 export class Painter {
   private gl: GL
@@ -110,7 +111,7 @@ export class Painter {
   }
 
   private size(t: Timeline) {
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR) * this.quality
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(.75, Math.sqrt(BUDGET / (t.w * t.h)))) * this.quality
     const w = Math.max(2, Math.round(t.w * dpr)), h = Math.max(2, Math.round(t.h * dpr))
     if (this.a && this.a.w === w && this.a.h === h) return
     const { gl } = this
@@ -280,7 +281,8 @@ export class Painter {
   /** Paint fewer pixels on a machine that cannot keep up. */
   private pace(t: Timeline) {
     if (this.rest > 60 || t.time < 4) return
-    this.slow = Math.max(0, this.slow + (t.dt > .026 ? 1 : -.6))
+    // A card that is behind keeps its rhythm and then stalls, so one long frame says more than several slow ones.
+    this.slow = Math.max(0, this.slow + (t.dt > .09 ? 14 : t.dt > .026 ? 1 : -.25))
     if (this.slow > 34 && this.quality > .55) { this.quality *= .84; this.slow = 0 }
   }
 }

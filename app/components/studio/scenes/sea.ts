@@ -105,7 +105,7 @@ export default function sea(): Scene {
     id: 'sea', frag, passage: 'brush', images: { uPeak: '/paint/peak.webp' },
     prepare(stage) {
       const pin = stage.el.querySelector('[data-pin]')!.getBoundingClientRect()
-      words = picture(stage.gl, letters([...stage.el.querySelectorAll<HTMLElement>('[data-mask]')], new DOMRect(pin.left, pin.top, stage.w, stage.h)), { mips: true }, words)
+      words = picture(stage.gl, letters([...stage.el.querySelectorAll<HTMLElement>('[data-mask]')], new DOMRect(pin.left, pin.top, stage.w, stage.h), stage.dpr), { mips: true }, words)
     },
     dress(program, stage, local) {
       program.tex('uPeak', 2, stage.images.uPeak).tex('uWords', 3, words!).f('uPhone', stage.phone ? 1 : 0)

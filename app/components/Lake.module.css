@@ -39,6 +39,6 @@
   .lake { padding-top: 18vh; padding-bottom: 64vh; }
   .interest { margin-top: 24vh; row-gap: 3rem; }
   .interest .words, .interest[data-interest] .words { grid-column: 1 / -1; grid-row: auto; }
-  .interest[data-interest] figure { grid-column: 1 / span 9; grid-row: auto; margin-top: 0; }
+  .interest[data-interest] figure:nth-of-type(n) { grid-column: 1 / span 9; grid-row: auto; margin-top: 0; }
   .interest[data-interest] figure:nth-of-type(even) { grid-column: 4 / span 9; }
 }

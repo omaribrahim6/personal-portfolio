@@ -41,8 +41,8 @@ The type is Alegreya and Alegreya Sans, which are drawn from a broad pen. As on 
 
 ## Performance and access
 
-- Measured 2026-12-23 on Intel Iris Xe at 1440x900, 1x, scrolling the whole page in 24 seconds: median and 95th percentile frame 17 ms in every chapter. Three single hitches of 150 to 320 ms came from reading a texture back, decoding photos on the main thread and working out the creek bed every frame. The bed is now painted once, the photos are decoded in the background, and the two paintings in a passage take turns, one a frame.
-- The canvas is drawn at 1.5x at most, and at less if the machine cannot keep up. It rests on alternate frames when nothing moves and stops when the tab is hidden. Shaders are compiled in the background, one scene at a time.
+- Measured 2026-12-23 on Intel Iris Xe at 1440x900, on 1x and 1.5x screens, scrolling the whole page in about 24 seconds: median and 95th percentile frame 17 ms in every chapter. Getting there took four changes: the creek bed is painted once and not every frame, photos are decoded in the background, the two paintings in a passage take turns, one a frame, and the canvas has a limit on its pixels. At a full 1.5x the passages stalled for up to 300 ms.
+- The canvas has a budget of about two million pixels, whatever the screen, and gets fewer if the machine cannot keep up. It rests on alternate frames when nothing moves and stops when the tab is hidden. Shaders are compiled in the background, one scene at a time.
 - With `prefers-reduced-motion` nothing drifts or smears, the wins are a grid instead of a sideways walk, and the paintings only follow the scroll position.
 - Without WebGL 2 the page is ink on paper, with everything readable.
 - There is a skip link, every control works from the keyboard, and a tree reached with Tab walks into view.
