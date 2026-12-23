@@ -1,4 +1,5 @@
-.range { position: relative; padding-top: 14vh; }
+/* It starts before the snow has finished coming up, so there is no empty screen between the two. */
+.range { position: relative; margin-top: -82vh; padding-top: 14vh; }
 
 .head { margin-inline: var(--edge); max-width: 60rem; padding-bottom: 6vh; }
 .head h2 { font: 800 clamp(3.25rem, 8.6vw, 8.5rem)/.9 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }

@@ -4,7 +4,6 @@ import { roles, type Role } from '../../content'
 // where those months fall between the first one and today, and further away the longer ago it began.
 
 const monthIndex = (ym: string) => { const [year, month] = ym.split('-').map(Number); return year * 12 + month - 1 }
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /** In the order they are told: oldest first, and the one without dates at the end. */
 export const story: Role[] = [...roles].sort((a, b) =>
@@ -16,7 +15,7 @@ export const COLUMNS = 512
 const LEFT = .03, RIGHT = .955
 
 export type Ridge = { from: number; to: number; peak: number; height: number }
-export type Range = { table: Float32Array; ridges: Ridge[]; ticks: { x: number; label: string }[] }
+export type Range = { table: Float32Array; ridges: Ridge[] }
 
 function rng(seed: number) {
   let s = seed | 0
@@ -56,10 +55,7 @@ export function range(today = new Date()): Range {
     }
     return { from: x0, to: going ? 1 : x1, peak, height: best }
   })
-
-  const ticks = Array.from({ length: months }, (_, i) => first + i).flatMap((month, i) =>
-    i === 0 || month % 12 === 0 || month % 12 === 8 ? [{ x: place(month), label: `${MONTHS[month % 12]}${i === 0 || month % 12 === 0 ? ` ${Math.floor(month / 12)}` : ''}` }] : [])
-  return { table, ridges: shapes, ticks }
+  return { table, ridges: shapes }
 }
 
 /** Where a ridge stands when ridge number `at` is the one being painted. Older ones have moved off into the distance. */

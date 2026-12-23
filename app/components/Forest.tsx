@@ -32,7 +32,7 @@ export default function Forest() {
         ;[...list.children].forEach((item, i) => { (item as HTMLElement).style.left = `${((first + gap * i) * t.h).toFixed(1)}px` })
       }
       list.style.transform = `translate3d(${(-walk * t.h).toFixed(2)}px, 0, 0)`
-      if (head.current) head.current.style.transform = phone ? `translate3d(${(-walk * t.h).toFixed(2)}px, 0, 0)` : `translate3d(${(-walk * t.h).toFixed(2)}px, 0, 0)`
+      if (head.current) head.current.style.transform = `translate3d(${(-walk * t.h).toFixed(2)}px, 0, 0)`
       ;[...list.children].forEach((item, i) => {
         const x = first + gap * i - walk, wide = t.w / t.h
         const shown = Math.min(1, Math.max(0, (wide * .97 - x) / (phone ? wide * .5 : .34)))

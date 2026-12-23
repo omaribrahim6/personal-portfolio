@@ -1,4 +1,4 @@
-.lake { position: relative; padding: 24vh var(--edge) 95vh; }
+.lake { position: relative; padding: 24vh var(--edge) 72vh; }
 .head { width: fit-content; max-width: 32rem; }
 .head h2 { font: italic 800 clamp(3.5rem, 8.5vw, 8.5rem)/.86 var(--font-display); letter-spacing: -.02em; word-spacing: .1em; }
 .head p { margin-top: 1.25rem; max-width: 25rem; font-size: 1.3125rem; line-height: 1.36; }
@@ -36,7 +36,7 @@
 .interest[data-interest='soccer'] figure:nth-of-type(2) { grid-column: 7 / span 3; margin-top: 8vh; }
 
 @media (max-width: 47.5rem) {
-  .lake { padding-top: 18vh; padding-bottom: 80vh; }
+  .lake { padding-top: 18vh; padding-bottom: 64vh; }
   .interest { margin-top: 24vh; row-gap: 3rem; }
   .interest .words, .interest[data-interest] .words { grid-column: 1 / -1; grid-row: auto; }
   .interest[data-interest] figure { grid-column: 1 / span 9; grid-row: auto; margin-top: 0; }

@@ -116,7 +116,6 @@ void begin() {
 }
 
 vec4 noise(vec2 p) { return texture(uWash, p); }
-float line(float d, float w) { return 1. - smoothstep(w - px * .6, w + px * .6, abs(d)); }
 float ease(float t) { t = sat(t); return t * t * (3. - 2. * t); }
 float ramp(float a, float b, float x) { return sat((x - a) / (b - a)); }
 mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
@@ -128,13 +127,6 @@ float wash(float d, float wander, float pool) {
   float inside = smoothstep(-.7 * px, 1.1 * px, d);
   float rim = exp(-max(d, 0.) / (2.6 * px)) + .45 * exp(-max(d, 0.) / (11. * px));
   return inside * (.72 + .5 * nA.r + .22 * (nB.r - .5) + nA.g * .28 + rim * pool);
-}
-
-/* The same wash dragged on a brush running out of water: it only touches the top of the tooth. */
-float dry(float d, float wander, float load) {
-  d += ((nB.b - .5) + (nA.b - .5) * 1.5) * wander;
-  float touch = smoothstep(load - .12, load + .12, 1. - tooth + (nB.r - .5) * .5);
-  return smoothstep(-px, px * 2., d) * touch;
 }
 
 /* Paint still arriving. \`tau\` is when it reaches this pixel (0 to 1), \`p\` is now, \`reach\` how far it travels in all. */

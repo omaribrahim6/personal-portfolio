@@ -1,6 +1,6 @@
 import { COMPOSE, MAX_DRY, PASSAGES, WATER, type Passage } from './compose'
 import { STUDIO, TILE } from './glsl'
-import { picture, Program, release, target, type GL, type Target } from './gl'
+import { Program, release, target, type GL, type Target } from './gl'
 import type { Local, Timeline } from './timeline'
 
 /** What a scene is handed when it is asked to do something. */
@@ -284,5 +284,3 @@ export class Painter {
     if (this.slow > 34 && this.quality > .55) { this.quality *= .84; this.slow = 0 }
   }
 }
-
-export { picture }
