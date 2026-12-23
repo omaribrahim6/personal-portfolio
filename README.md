@@ -1,6 +1,6 @@
 # Portfolio
 
-Omar Ibrahim's portfolio, built with Next.js and TypeScript. The page is one night's walk from dusk to dawn: seven painted landscapes under a single sky, with the portfolio written on the ground between them. See [docs/dreamscape.md](docs/dreamscape.md) for the concept and how it is built.
+Omar Ibrahim's portfolio, built with Next.js and TypeScript. The page is a painted wall with a marble run bolted to it: scrolling drops one ball through every chapter, and the 3D set throws its shadows across the text. See [docs/marble-run.md](docs/marble-run.md) for the idea and how it is built.
 
 A small 3D Omar lives in the corner and answers questions about the work: see [docs/mini-omar.md](docs/mini-omar.md).
 
@@ -9,9 +9,8 @@ A small 3D Omar lives in the corner and answers questions about the work: see [d
 - Next.js 16 (App Router)
 - TypeScript
 - Tailwind CSS
-- Framer Motion
-- WebGL (a hand-written shader for the sky) and 2D canvas (the painted terrain)
-- three.js (only for mini Omar, loaded on demand) and the Gemini API (his answers)
+- three.js with hand-written shaders (loaded after the text) and synthesized sound
+- The Gemini API (mini Omar's answers)
 
 ## Getting Started
 
@@ -41,11 +40,11 @@ npm run start
 ## Where things are
 
 - `app/content.ts` — everything the site says: roles, projects, wins, tools, links
-- `app/components/sky/` — the sky shader and what it looks like over each chapter
-- `app/components/paint/` — the painted landscapes
-- `app/components/` — one component per chapter, plus the shell that ties scrolling to the sky
+- `app/chapters/` — one component per chapter, plus the shell and the sign at the top
+- `app/machine/core/` — the engine: light, ball, track, letters, sound
+- `app/machine/sets/` — what is bolted to the wall in each chapter
 - `app/components/mini/` and `app/api/ask/` — mini Omar, and the endpoint that answers for him
-- `scripts/` — how his model was generated, rigged and fixed up
+- `scripts/` — how the models, photos and letter outlines were made
 
 ## License
 

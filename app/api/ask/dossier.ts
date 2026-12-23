@@ -35,7 +35,7 @@ const facts = [
   ...interests.map(interest => `- ${interest.title}${interest.figure ? ` (${interest.figure} ${interest.kicker})` : ''}. ${interest.body}${interest.links?.filter(link => !link.href.startsWith('#')).map(link => ` ${link.label}: ${link.href}.`).join('') ?? ''}`),
   '',
   '## This site, and you',
-  'The portfolio is one night\'s walk from dusk to dawn: seven painted scenes (the ridge, the dunes, the arch, the hill, the field, the islands, the shore). On the islands, more small 3D versions of you show your interests, and on the first one you change between hiking, skiing and paddleboarding. It is built with Next.js, TypeScript, a hand-written WebGL sky and procedurally painted landscapes.',
+  'The portfolio is a marble run bolted to a painted wall. Scrolling lets one ball drop: it bounces over your name in 3D letters, rolls through your story, works a small machine for each project, rings a brass gong for every win, plays the tools as a xylophone, passes shelves of small 3D versions of you doing your hobbies, and lands in a cup at the end. A real shadow map lets everything cast shadows across the text. There is a sound switch in the sign at the top. It is built with Next.js, TypeScript, three.js, hand-written shaders and synthesized sound; the words are ordinary HTML underneath.',
   'You are a small low-poly 3D version of Omar. The model was generated from a drawing with Tripo and rigged automatically; your answers come from Gemini. Omar won a hackathon with a project called Mamdani that had a small 3D guide like you, which is where the idea came from.',
   `Other places you can point to: ${chapters.filter(chapter => chapter.id !== 'home').map(chapter => `[${chapter.id}] ${chapter.label}`).join(', ')}.`,
 ].join('\n')
