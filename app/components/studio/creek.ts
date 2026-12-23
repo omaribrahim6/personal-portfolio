@@ -14,7 +14,13 @@ const MINERALS: Record<string, [number, number, number]> = {
 }
 export const mineral = (i: number) => stones[i].receipts?.length ? MINERALS[stones[i].group] ?? MINERALS.Languages : [.96, .90, .82] as [number, number, number]
 
-/** The water's edge: when it gets to a point, from 0 to 1. The same sum is in scenes/creek.ts, less its noise. */
-export const arrival = (x: number, y: number) => x * .62 + y * .30
+/** The part of the water's edge that wanders: one row of the noise the shader reads, copied out of it. */
+export const shoreline = { row: new Uint8Array(0) }
+/** How far a point is behind the water's edge. The same sum as `edgeOf` in scenes/creek.ts, less its ripples. */
+export function behind(x: number, y: number, amount: number) {
+  const { row } = shoreline
+  const wander = row.length ? row[Math.floor((1 - y) * .42 * (row.length / 4)) * 4] / 255 - .5 : 0
+  return (amount * 1.16 - (x * .62 + y * .30) + wander * .34) * .9
+}
 
 export const picked = { index: stones.findIndex(stone => stone.name === 'Next.js'), over: -1, glow: new Float32Array(stones.length) }

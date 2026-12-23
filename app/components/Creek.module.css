@@ -27,7 +27,7 @@
   line-height: 1.15;
   color: var(--color-ink);
   border-radius: 999px;
-  transition: color .5s ease;
+  transition: color .25s ease;
 }
 .bed li:nth-child(3n + 1) button { padding-inline: 1.7rem; margin-top: .45rem; }
 .bed li:nth-child(3n) button { padding-block: clamp(.7rem, 1.8vh, 1.3rem); }
@@ -55,7 +55,8 @@
   .bed { margin-top: 3rem; gap: 2.2rem; }
   .group { grid-template-columns: 1fr; gap: .6rem; }
   .group h3 { text-align: left; }
-  .under { position: sticky; bottom: 0; min-height: 0; margin-top: 2.5rem; padding: 1rem 0 1.25rem; }
+  /* Dry paper, torn along the top, so the stones go behind it. */
+  .under { position: sticky; z-index: 1; bottom: 0; min-height: 0; margin: 2.5rem calc(-1 * var(--edge)) 0; padding: 2.25rem var(--edge) 1.25rem; background: linear-gradient(transparent, var(--color-paper) 1.75rem); }
   .under h3 { font-size: 1.6rem; }
   .under ul { gap: .3rem 1.2rem; margin-top: .4rem; grid-template-columns: 1fr 1fr; font-size: 1rem; }
   .under span { display: none; }

@@ -144,3 +144,23 @@ export function table(gl: GL, w: number, h: number, data: Float32Array, into?: W
   sampling(gl, {})
   return tex
 }
+
+/** One row of a texture, for the page to know what the shader knows. Asked for now, and read when it is needed. */
+export function row(gl: GL, tex: WebGLTexture, size: number, v: number) {
+  const fbo = gl.createFramebuffer(), buffer = gl.createBuffer()
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer)
+  gl.bufferData(gl.PIXEL_PACK_BUFFER, size * 4, gl.STREAM_READ)
+  gl.readPixels(0, Math.floor(v * size), size, 1, gl.RGBA, gl.UNSIGNED_BYTE, 0)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+  gl.deleteFramebuffer(fbo)
+  return () => {
+    const out = new Uint8Array(size * 4)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer)
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, out)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    gl.deleteBuffer(buffer)
+    return out
+  }
+}

@@ -1,6 +1,6 @@
 import { STUDIO } from '../glsl'
-import { Program } from '../gl'
-import { arrival, mineral, picked } from '../creek'
+import { Program, release, row, target, type Target } from '../gl'
+import { behind, mineral, picked, shoreline } from '../creek'
 import type { Scene } from '../painter'
 import { span } from '../timeline'
 
@@ -22,7 +22,8 @@ float net(vec2 q) {
 }
 `
 
-const frag = WATERLINE + `
+/** Everything under the water. It never moves, so it is painted once and looked at through the ripples. */
+const BED = STUDIO + `
 /* Round pebbles, none two the same size. x: distance inside the nearest one, then its three dice. */
 vec4 pebbles(vec2 g, int s) {
   vec2 id = floor(g); float best = -9.; vec3 pick = vec3(0.);
@@ -36,11 +37,7 @@ vec4 pebbles(vec2 g, int s) {
 }
 void main() {
   begin();
-  float d = edgeOf(Q), wet = smoothstep(0., .012, d);
-  vec2 q = Q + wet * (noise(Q * .9 + uTime * .006).ba - .5) * .012;
-  // sand, in one loose wash that stops short of the sides
-  float hem = min(asp * .5 - abs(Q.x), min(Q.y, 1. - Q.y) + .10) + (noise(vec2(Q.x * .5, Q.y * .7)).b - .5) * .22 - .01;
-  float laid = wash(min(hem, front(noise(Q * .4).r + .1, uIn, .8)), .012, .30);
+  vec2 q = Q;
   vec3 sand = (SIENNA * .17 + PAYNES * .055 + ROSE * .02) * (.45 + 1. * noise(Q * .4 + .2).r);
   vec4 big = pebbles(q * 9.5, 3), mid = pebbles(q * 19., 6), small = pebbles(q * 44., 5);
   vec3 bed = sand;
@@ -51,6 +48,19 @@ void main() {
   float b1 = smoothstep(.0, .03, big.x + (nB.b - .5) * .05) * step(.62, big.y);
   bed += (INDIGO * .16 + UMBER * .10) * smoothstep(-.07, .02, big.x) * (1. - b1) * step(.62, big.y);
   bed = mix(bed, mix(PAYNES * .22, VIRIDIAN * .12 + SIENNA * .16, step(.5, big.z)) * (.55 + .7 * noise(q * 2.2).b + .6 * exp(-big.x / .035)), b1 * .9);
+  O = vec4(bed, 1.);
+}`
+
+const frag = WATERLINE + `
+uniform sampler2D uBed;
+void main() {
+  begin();
+  float d = edgeOf(Q), wet = smoothstep(0., .012, d);
+  vec2 q = Q + wet * (noise(Q * .9 + uTime * .006).ba - .5) * .012;
+  // sand, in one loose wash that stops short of the sides
+  float hem = min(asp * .5 - abs(Q.x), min(Q.y, 1. - Q.y) + .10) + (noise(vec2(Q.x * .5, Q.y * .7)).b - .5) * .22 - .01;
+  float laid = wash(min(hem, front(noise(Q * .4).r + .1, uIn, .8)), .012, .30);
+  vec3 bed = texture(uBed, vec2(q.x / asp + .5, q.y)).rgb;
   D = bed * laid * mix(.80, 1.30, wet);
 
   // the creek
@@ -109,7 +119,7 @@ void main() {
   float band = noise(turn(uSeed * 1.7) * vAt * vec2(1.1, 6.) + uSeed * .4).b;
   float vein = smoothstep(.030, .0, abs(noise(g * .8).b - .5 - .06 * sin(uSeed * 5.))) * step(.45, fract(uSeed * .618));
   float spots = step(.60, fract(uSeed * .383)) * smoothstep(.60, .70, noise(vAt * 7. + uSeed).b);
-  vec3 rock = uMineral * (.80 + .34 * noise(g * .6).r + .26 * smoothstep(.4, .7, band));
+  vec3 rock = uMineral * (.66 + .34 * noise(g * .6).r + .26 * smoothstep(.4, .7, band));
   rock = mix(rock, rock.gbr * .55 + SIENNA * .25, smoothstep(.55, .75, noise(g * .9 + .5).a) * .45);
   rock += INDIGO * .30 * spots;
   rock *= 1. - .55 * vein;
@@ -130,13 +140,25 @@ void main() {
 }`
 
 export default function creek(): Scene {
-  let stone: Program
+  let stone: Program, sand: Program, wander: ReturnType<typeof row>, bed: Target | null = null
   let beds: HTMLElement[] = []
   return {
     id: 'creek', frag, passage: 'bloom',
-    extra(gl) { return [stone = new Program(gl, STONE, VERTEX)] },
-    prepare(stage) { beds = [...stage.el.querySelectorAll<HTMLElement>('[data-stone]')] },
-    dress(program, _stage, local) { program.f('uFlood', flood(local.enter, local.p)) },
+    extra(gl, noise) {
+      wander = row(gl, noise, 1024, .3)
+      return [stone = new Program(gl, STONE, VERTEX), sand = new Program(gl, BED)]
+    },
+    prepare(stage) {
+      const { gl, dpr } = stage, w = Math.round(stage.w * dpr), h = Math.round(stage.h * dpr)
+      if (!shoreline.row.length) shoreline.row = wander()
+      release(gl, bed)
+      bed = target(gl, w, h)
+      gl.viewport(0, 0, w, h)
+      sand.use().f('uRes', w, h).f('uDpr', dpr).tex('uPaper', 0, stage.paper).tex('uWash', 1, stage.noise)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      beds = [...stage.el.querySelectorAll<HTMLElement>('[data-stone]')]
+    },
+    dress(program, _stage, local) { program.tex('uBed', 2, bed!.tex).f('uFlood', flood(local.enter, local.p)) },
     stamp(stage, local, t, frame) {
       const { gl } = stage
       gl.enable(gl.BLEND)
@@ -160,4 +182,4 @@ export default function creek(): Scene {
 
 /** How far across the creek has come. It has started before the chapter settles, and is over everything well before it ends. */
 export const flood = (enter: number, p: number) => span(.75, 1, enter) * .10 + span(0, .52, p) * .90
-export const wetted = (x: number, y: number, amount: number) => amount * 1.16 - arrival(x, y) > .03
+export const wetted = (x: number, y: number, amount: number) => behind(x, y, amount) > .01

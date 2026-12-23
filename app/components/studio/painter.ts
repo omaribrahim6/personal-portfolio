@@ -21,7 +21,7 @@ export type Scene = {
   /** Anything stamped on top of the wash, with blending. */
   stamp?(stage: Stage, local: Local, timeline: Timeline, frame: (program: Program) => void): void
   /** Programs to have ready before the scene is shown, besides its own. */
-  extra?(gl: GL): Program[]
+  extra?(gl: GL, noise: WebGLTexture): Program[]
 }
 
 type Hung = { scene: Scene; program?: Program; extra?: Program[]; images?: Record<string, WebGLTexture>; loading?: boolean; prepared: number; soaked: number }
@@ -40,6 +40,7 @@ export class Painter {
   private pools: [Target, Target] | null = null
   private hung = new Map<string, Hung>()
   private dry = new Map<Element, { el: HTMLElement; k: number; soft: number; deep: number }[]>()
+  private bar: Element | null = null
   private layout = -1
   private quality = 1
   private slow = 0
@@ -49,6 +50,10 @@ export class Painter {
   private rects = new Float32Array(MAX_DRY * 4)
   private keeps = new Float32Array(MAX_DRY * 4)
   private lost = false
+  /** While two paintings are on the sheet they take turns, one a frame. The sheet itself is put together every frame. */
+  private turn = 0
+  private shown = ['', '']
+  private wetness = [0, 0]
   /** Called once, when there is something on the sheet. */
   onFirst?: () => void
 
@@ -111,6 +116,7 @@ export class Painter {
     const { gl } = this
     this.canvas.width = w; this.canvas.height = h
     this.dpr = dpr
+    this.shown = ['', '']
     release(gl, this.a); release(gl, this.b)
     this.a = target(gl, w, h, { mips: true })
     this.b = target(gl, w, h, { mips: true })
@@ -129,7 +135,7 @@ export class Painter {
     const { gl } = this
     if (!item.program) {
       item.program = new Program(gl, STUDIO + item.scene.frag)
-      item.extra = item.scene.extra?.(gl) ?? []
+      item.extra = item.scene.extra?.(gl, this.noise.tex) ?? []
     }
     if (!item.images && !item.loading) {
       item.loading = true
@@ -185,13 +191,16 @@ export class Painter {
     if (this.layout !== t.layout) {
       this.layout = t.layout
       this.dry.clear()
-      t.locals.forEach(({ el }) => this.dry.set(el, [...el.querySelectorAll<HTMLElement>('[data-dry]')].map(el => {
+      const list = (el: Element) => this.dry.set(el, [...el.querySelectorAll<HTMLElement>('[data-dry]')].map(el => {
         const [k = '.94', soft = '64', deep = '0'] = (el.dataset.dry || '').split(' ').filter(Boolean)
         return { el, k: Number(k), soft: Number(soft), deep: Number(deep) }
-      })))
+      }))
+      t.locals.forEach(({ el }) => list(el))
+      this.bar = document.querySelector('[data-bar]')
+      if (this.bar) list(this.bar)
     }
     let n = 0
-    for (const { el } of locals) for (const item of this.dry.get(el) ?? []) {
+    for (const el of [this.bar, ...locals.map(local => local.el)]) for (const item of (el && this.dry.get(el)) ?? []) {
       if (n >= MAX_DRY) break
       const box = item.el.getBoundingClientRect(), pad = item.soft * .35
       if (!box.width || box.bottom < -item.soft || box.top > t.h + item.soft || box.right < -item.soft || box.left > t.w + item.soft) continue
@@ -236,8 +245,11 @@ export class Painter {
     const now = t.locals[index], next = now.leave > 0 ? t.locals[index + 1] : undefined
 
     if (!t.reduced) this.wash(t)
-    const drawn = this.draw(this.a!, now, t)
-    const coming = next ? this.draw(this.b!, next, t) : 0
+    this.turn = next && this.shown[0] === now.id && this.shown[1] === next.id ? this.turn + 1 : 0
+    const both = !this.turn
+    const drawn = this.wetness[0] = both || !next || this.turn % 2 ? this.draw(this.a!, now, t) : this.wetness[0]
+    const coming = this.wetness[1] = !next ? 0 : both || this.turn % 2 === 0 ? this.draw(this.b!, next, t) : this.wetness[1]
+    this.shown = [now.id, next?.id ?? '']
 
     for (const layer of next ? [this.a!, this.b!] : [this.a!]) {
       gl.bindTexture(gl.TEXTURE_2D, layer.tex)
