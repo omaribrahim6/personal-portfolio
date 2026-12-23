@@ -1,4 +1,21 @@
-﻿export const tools = [
+﻿export interface ContentTool {
+  slug: string
+  name: string
+  summary: string
+  description: string
+  prompt: string
+  website?: string
+}
+
+export const tools: ContentTool[] = [
+  {
+    slug: 'hayzen',
+    name: 'Hayzen',
+    summary: 'Your courses, grades, timetable and notes in one app that your AI can read.',
+    description: 'Sign in once with your school login and Hayzen brings your courses, grades, timetable, exams and degree audit onto your laptop, then lets the AI you already use answer questions about them. Pair an iPad with a QR code and your notes show up on your laptop as you write. It is free and open source. It works at Carleton and uOttawa today, and you can add your own school.',
+    website: 'https://hayzen.ca',
+    prompt: 'Help me set up Hayzen from https://github.com/omaribrahim6/hayzen on this computer, or add my university to it. Ask me which one I want and which school I go to. To set it up, read the README and help me install the latest release for my OS. To add my school, read CONTRIBUTING-UNIVERSITIES.md and check the open issues first. Then fork the repo, add my school to packages/core/src/universities.ts, run pnpm check and help me open a pull request. I will sign in to my school account myself. Never commit my student data, cookies or passwords.',
+  },
   {
     slug: 'workflow-lab',
     name: 'AI Workflow Lab',

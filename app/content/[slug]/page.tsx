@@ -37,6 +37,11 @@ export default async function ToolPage({ params }: PageProps<'/content/[slug]'>)
       <p className="mt-5 text-lg text-lilac">{tool.description}</p>
       <Prompt key={tool.slug} text={tool.prompt} />
       <div className="flex flex-wrap gap-3 text-base">
+        {tool.website && (
+          <a className="flex grow items-center justify-center gap-2 rounded-lg bg-cream px-3 py-3 font-semibold text-ink hover:bg-gold" href={tool.website} target="_blank" rel="noreferrer">
+            Download at {tool.website.replace(/^https?:\/\//, '')} <ArrowUpRight size={17} />
+          </a>
+        )}
         <a className="flex grow items-center justify-center gap-2 rounded-lg border border-peri/60 px-3 py-3 hover:border-cream" href={repo + '#readme'} target="_blank" rel="noreferrer">
           Open GitHub <ArrowUpRight size={17} />
         </a>
