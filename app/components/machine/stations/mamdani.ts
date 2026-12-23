@@ -76,7 +76,9 @@ export function mamdani(bench: Bench) {
   const filed = track.mark(() => sound.play('bell', 12, .8))
   track.wait(.32)
 
-  const face = faces(), slot = desk.x + desk.w * .5 + R * .6, tw = Math.min(250 * u, R * 13, bench.width - 14 - slot), th = tw * .54
+  // The nearer something is to you the further out it looks, so the edge of the page comes in to meet it.
+  const edge = bench.width * (1 - (deep * .5 + R * 2.2) / 2300) - 14
+  const face = faces(), slot = desk.x + desk.w * .5 + R * .6, tw = Math.min(250 * u, R * 13, edge - slot), th = tw * .54
   const ticket = mesh(new THREE.BoxGeometry(tw, th, 3), [enamel, enamel, enamel, enamel, printed(print(tw, th, (c, w, h) => {
     const k = w / 250
     c.fillStyle = paint.bone; c.fillRect(0, 0, w, h)
