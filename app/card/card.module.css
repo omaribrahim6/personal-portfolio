@@ -7,7 +7,7 @@
   padding: clamp(1.6rem, 5svh, 3.5rem) max(1.4rem, calc((100vw - 74rem) / 2)) 1.1rem;
   overflow: clip;
   background: var(--color-tomato);
-  color: #fff3ec;
+  color: #fff;
   font-weight: 600;
 }
 

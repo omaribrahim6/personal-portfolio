@@ -7,7 +7,7 @@ import letters from './letters.json'
 
 /** The tins of paint. The same colours are in globals.css for the walls and the words. */
 export const paint = {
-  tomato: '#ef3b1d', pink: '#ffb3c9', yellow: '#ffc31f', sky: '#8fcbf4', green: '#0d5a42', mint: '#a9e2c0',
+  tomato: '#dc3216', pink: '#ffb3c9', yellow: '#ffc31f', sky: '#8fcbf4', green: '#0d5a42', mint: '#a9e2c0',
   cobalt: '#1f3ee0', plum: '#3c1236', bone: '#f6efe3', ink: '#1b1412', steel: '#cfd3d8', asphalt: '#3b3a40',
 } as const
 export type Paint = keyof typeof paint

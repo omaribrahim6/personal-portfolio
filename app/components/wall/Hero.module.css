@@ -12,7 +12,7 @@
   min-height: max(100svh, 42rem);
   padding: clamp(10rem, 11.6vw, 11.4rem) var(--edge) 0;
   background: var(--color-tomato);
-  color: #fff3ec;
+  color: #fff;
 }
 
 .start { position: absolute; left: calc(var(--edge) + .4rem); top: calc(clamp(10rem, 11.6vw, 11.4rem) - 5.2rem); width: 0; height: 0; }

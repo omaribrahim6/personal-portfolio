@@ -1,4 +1,4 @@
-.contact { position: relative; padding: clamp(8rem, 11vw, 10.5rem) 0 0; background: var(--color-tomato); color: #fff3ec; overflow-x: clip; }
+.contact { position: relative; padding: clamp(8rem, 11vw, 10.5rem) 0 0; background: var(--color-tomato); color: #fff; overflow-x: clip; }
 .top { position: absolute; top: 0; left: 0; width: 100%; }
 .title { margin-inline: var(--edge); font-weight: 400; }
 .title > .hello { display: flex; }
