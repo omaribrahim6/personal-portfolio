@@ -8,7 +8,7 @@
 
 /* Both lines run the full width: the widths of OMAR and IBRAHIM are 3.89 and 6.053 em. */
 .name {
-  --full: min(100vw - 2 * var(--edge), 122svh);
+  --full: min(100vw - 2 * var(--edge), 128svh);
   font-family: var(--font-display);
   font-weight: 400;
   color: var(--color-cream);

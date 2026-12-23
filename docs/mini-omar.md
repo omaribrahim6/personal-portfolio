@@ -40,7 +40,7 @@ node scripts/bake-omar.mjs
 - `MiniOmar.tsx` is the corner and the chat. There is one canvas; it is moved between them and reframed, rather than drawn twice.
 - `/lab` (development only) is a bench for the model: behaviours, framings, lighting and a few poses that stress the skin.
 
-He stays out of the way: on a phone he leaves while the page is being read down and returns on the way up, he leaves the corner to the tools and their receipts, and the chat never takes focus away unless it was opened.
+He stays out of the way: on a phone he only appears on the way back up the page and at its end, he leaves the corner to the tools and their receipts, and the chat never takes focus away unless it was opened.
 
 ## The answers
 

@@ -9,7 +9,7 @@ const FACE: Paint = { color: '#fff1dc', gloss: .5 }
 
 export function hero(m: Stage) {
   const { R, Z, track, W } = m
-  const letters = m.letters(m.el('name')!, FACE, Math.min(92, W * .064))
+  const letters = m.letters(m.el('name')!, FACE, Math.min(92, Math.max(40, W * .064)))
   const lines = rows(letters), first = lines[0], wall = m.find('home')
 
   // Each letter grows out of the wall, and gives a little when it is landed on.

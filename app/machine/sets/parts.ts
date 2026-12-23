@@ -63,7 +63,7 @@ export function strikeable(m: Stage, letters: Letter[], key = 5) {
 
 /** The ball plays a chapter's name, one bounce to a letter, towards `way` (1 is right). It arrives from above. */
 export function playTitle(m: Stage, el: HTMLElement, paint: Paint | ((index: number, char: string) => Paint), way: 1 | -1, key = 5) {
-  const letters = m.title(el, paint, Math.min(78, m.W * .054)), lines = rows(letters), hit = strikeable(m, letters, key)
+  const letters = m.title(el, paint, Math.min(78, Math.max(36, m.W * .054))), lines = rows(letters), hit = strikeable(m, letters, key)
   lines.forEach((row, k) => {
     const list = way > 0 ? row : [...row].reverse()
     list.forEach((l, i) => {

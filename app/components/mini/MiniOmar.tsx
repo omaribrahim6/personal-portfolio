@@ -38,7 +38,7 @@ export default function MiniOmar({ away }: { away: boolean }) {
   const [flat, setFlat] = useState(false)
   const [open, setOpen] = useState(false)
   const [crowded, setCrowded] = useState(false)
-  const [reading, setReading] = useState(false)
+  const [back, setBack] = useState(false)
   const [bubble, setBubble] = useState(false)
   const [hover, setHover] = useState(false)
   const [active, setActive] = useState(false)
@@ -115,14 +115,14 @@ export default function MiniOmar({ away }: { away: boolean }) {
     return () => observer.disconnect()
   }, [])
 
-  // On a phone he steps out while the page is being read down, and comes back on the way up.
+  // On a phone he only shows up on the way back up, and at the end: there is no room for him beside the text.
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
       const by = window.scrollY - last
       if (Math.abs(by) < 12) return
       last += by
-      setReading(window.innerWidth < 760 && by > 0 && window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 80)
+      setBack(by < 0 || window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 80)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -292,7 +292,7 @@ export default function MiniOmar({ away }: { away: boolean }) {
   const stop = () => request.current?.abort()
   const reset = () => { stop(); setMessages([]); field.current?.focus() }
 
-  const hidden = !present || (!open && (crowded || reading || away))
+  const hidden = !present || (!open && (crowded || away))
   const still = (seat: string) => (
     // eslint-disable-next-line @next/next/no-img-element -- a small static stand-in, shown only when the canvas cannot be
     flat && <img className={seat} src={POSTER} alt="" />
@@ -300,7 +300,7 @@ export default function MiniOmar({ away }: { away: boolean }) {
 
   return (
     <>
-      <div className={styles.dock} data-open={open} data-hidden={hidden}>
+      <div className={styles.dock} data-open={open} data-hidden={hidden} data-back={back}>
         {bubble && !hidden && !open && !hover && (
           <button type="button" className={styles.bubble} onClick={talk} tabIndex={-1}>I’m the small Omar. Ask me anything about my work.</button>
         )}

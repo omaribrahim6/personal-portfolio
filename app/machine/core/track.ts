@@ -105,18 +105,18 @@ export class Track {
 export function pace(track: Track, home: number, focus: number, max: number, limit: number) {
   const s = track.samples, n = s.length, first = s.findIndex(p => p.u >= home)
   const forward = new Float64Array(n), back = new Float64Array(n), out = new Float64Array(n)
+  // The least scroll it takes to get to each point. The last windowful may go faster: the page ends there and the ball still has to finish.
+  const least = new Float64Array(n), hurry = focus * 9
+  for (let i = first + 1; i < n; i++) least[i] = least[i - 1] + (s[i].u - s[i - 1].u) / (limit * (1 + 1.5 * Math.min(1, Math.max(0, 1.4 - (track.u - s[i].u) / hurry))))
   for (let i = first; i < n; i++) {
     const want = -s[i].y - focus
-    forward[i] = i === first ? Math.max(0, want) : Math.max(want, forward[i - 1] + (s[i].u - s[i - 1].u) / limit)
+    forward[i] = i === first ? Math.max(0, want) : Math.max(want, forward[i - 1] + least[i] - least[i - 1])
   }
   for (let i = n - 1; i >= first; i--) {
     const want = -s[i].y - focus
-    back[i] = i === n - 1 ? Math.min(max, want) : Math.min(want, back[i + 1] - (s[i + 1].u - s[i].u) / limit)
+    back[i] = i === n - 1 ? Math.min(max, want) : Math.min(want, back[i + 1] - least[i + 1] + least[i])
   }
-  for (let i = first; i < n; i++) {
-    out[i] = Math.max((forward[i] + back[i]) / 2, (s[i].u - home) / limit)
-    out[i] = Math.min(out[i], max - (track.u - s[i].u) / limit)
-  }
+  for (let i = first; i < n; i++) out[i] = Math.min(Math.max((forward[i] + back[i]) / 2, least[i]), max - least[n - 1] + least[i])
   return {
     /** How far along the ball should be with the page scrolled to y. */
     at(y: number) {

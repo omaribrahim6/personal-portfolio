@@ -348,6 +348,11 @@
 @keyframes typing { 50% { opacity: .4; transform: translateY(-4px); } }
 
 /* On a phone it is a smaller card, not most of the screen. */
+@media (max-width: 760px) {
+  .dock { --size: 84px; }
+  .dock[data-back='false'] { visibility: hidden; transform: translate(28%, 112%); transition: transform .45s cubic-bezier(.6, 0, .8, .4), visibility 0s .45s; }
+  .bubble { display: none; }
+}
 @media (max-width: 640px) {
   .chat {
     right: 10px;

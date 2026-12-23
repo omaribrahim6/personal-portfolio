@@ -320,6 +320,9 @@ export function offhours(m: Stage) {
   const { R, Z, track } = m, coats = [TOMATO, MARIGOLD, COBALT, PINK, LEAF, PLUM]
   playTitle(m, m.el('title-off')!, (i): Paint => coats[i % coats.length], -1, 4)
 
+  // Down the edge of a phone, clear of the text.
+  if (m.mobile) track.hop(-brink(m), track.end.y - R * 5, Z, R * .6, 1)
+
   let way: 1 | -1 = 1
   m.els('stand').forEach((el, i) => {
     const b = m.box(el), name = el.dataset.model!, unit = Math.min(b.h * .66, b.w * .62), deep = Z * 1.4 + unit * .42
@@ -365,7 +368,7 @@ export function offhours(m: Stage) {
     if (m.mobile || !i) return
     const cloud = m.part(x, y, 0, g => {
       for (const [dx, dy, r] of [[-1.7, -.1, .85], [-.7, .45, 1.15], [.6, .3, 1.3], [1.75, -.1, .9], [0, -.25, 1]]) g.ball(dx * size, dy * size, Z * 1.3, r * size, SNOW, 26)
-      for (const dx of [-1, 1]) g.rod([dx * size, size * .6, Z * 1.3], [dx * size * .8, size * 5, 6], 1.1, STEEL, 5).ball(dx * size * .8, size * 5, 6, 5, STEEL, 14)
+      for (const dx of [-1, 1]) g.rod([dx * size, size * .6, Z * 1.3], [dx * size * .8, size * 2.3, 6], 1.1, STEEL, 5).ball(dx * size * .8, size * 2.3, 6, 5, STEEL, 14)
     }, 220)
     m.tick(y + 200, y - 200, (_, time) => { if (m.still) return; cloud.rotation.z = Math.sin(time * .6 + i) * .03; cloud.position.x = x + Math.sin(time * .4 + i * 2) * 7; return true })
   })
