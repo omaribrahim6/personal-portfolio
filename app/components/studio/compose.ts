@@ -30,7 +30,7 @@ void main() {
 
 export const COMPOSE = HEAD + HASH + `
 uniform sampler2D uA, uB, uWater, uPaper, uWash;
-uniform vec2 uRes, uWaterPx;
+uniform vec2 uRes, uWaterPx, uSoaked;
 uniform float uDpr, uTime, uMix, uWet, uFlow, uSeed;
 uniform int uKind, uDryN;
 uniform vec4 uDry[${MAX_DRY}];   // centre and half size of each piece of writing, in window heights
@@ -69,6 +69,9 @@ void main() {
   }
   P = A;
 
+  A *= uSoaked.x;
+  P = A;
+
   if (uKind > 0) {
     float t = uMix, inside = 0., edge = 0., d = 0.;
     if (uKind == 1) {
@@ -80,11 +83,11 @@ void main() {
         float y = at.y + fall * (.45 + .55 * float(i) / 5.);
         sum += textureLod(uA, vec2(at.x, y), min(4., t * 7.)).rgb * step(y, 1.);
       }
-      A = sum / 6. * (1. - smoothstep(.72, 1., t));
+      A = sum / 6. * uSoaked.x * (1. - smoothstep(.72, 1., t));
       float gone = at.y + fall * .72 - 1.;
       d = gone + (b.b - .5) * .05 + t * t * .35 - .06;
       inside = smoothstep(-.02, .10, d); edge = 0.;
-      B = textureLod(uB, at, (1. - inside) * 3.).rgb * inside;
+      B = textureLod(uB, at, (1. - inside) * 3.).rgb * inside * uSoaked.y;
       P = A + B;
     } else {
       float tau;
@@ -122,12 +125,13 @@ void main() {
         tau = uv.y * .84 + lip - .12 + (b.b - .5) * .03;
       }
       d = t * 1.12 - .03 - tau;
+      d = mix(d, .5, smoothstep(.90, 1., t));
       inside = smoothstep(0., uKind == 3 ? .004 : .012, d);
       // The wet side pushes the old colour ahead of it and leaves a pale fringe behind.
       float ahead = exp(-max(-d, 0.) / .022) * (1. - inside), behind = exp(-max(d, 0.) / .05) * inside;
       vec2 shove = vec2(dFdx(d), dFdy(d)) * uRes.y * .012;
-      A = textureLod(uA, at + shove * ahead, lod + ahead * 3.).rgb;
-      B = textureLod(uB, at, max(lod, behind * 3.5)).rgb;
+      A = textureLod(uA, at + shove * ahead, lod + ahead * 3.).rgb * uSoaked.x;
+      B = textureLod(uB, at, max(lod, behind * 3.5)).rgb * uSoaked.y;
       if (uKind == 3) {
         float bristle = noise(vec2(q.x * .10, q.y * 7.)).b;
         B *= .82 + .5 * bristle * behind;

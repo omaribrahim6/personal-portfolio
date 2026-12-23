@@ -55,7 +55,7 @@ void main() {
     float d = min(thick - out_ + (nB.b - .5) * .020, laid);
     float plate = noise(vec2(a * 3.1, r * .9)).b;
     float moss = smoothstep(.46, .60, noise(vec2(a * .30, .61)).r);
-    vec3 bark = mix(UMBER * .62 + INDIGO * .46, HOOKER * .55 + SAP * .30, moss) * (.62 + .8 * smoothstep(.36, .66, plate));
+    vec3 bark = mix(UMBER * .62 + INDIGO * .46, HOOKER * .42 + UMBER * .30 + INDIGO * .12, moss * .8) * (.62 + .8 * smoothstep(.36, .66, plate));
     D += bark * wash(d, .008, .6) * (1. - uAsk * .55);
     // a stain where it sits
     float far = out_ - thick;

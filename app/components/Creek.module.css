@@ -1,0 +1,62 @@
+.creek { position: relative; height: 280vh; }
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: clip;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) 17.5rem;
+  column-gap: clamp(2rem, 5vw, 6rem);
+  padding: 10vh var(--edge) 6vh;
+}
+.head { grid-column: 1 / -1; display: flex; align-items: end; gap: 1rem 3rem; justify-self: start; }
+.head h2 { font: 800 clamp(3rem, 6vw, 6rem)/.86 var(--font-display); letter-spacing: -.02em; }
+.head p { max-width: 24rem; line-height: 1.35; padding-bottom: .2rem; }
+
+.bed { align-self: center; display: grid; gap: clamp(.4rem, 1.7vh, 1.4rem); }
+.group { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 1.25rem; }
+.group h3 { font-weight: 700; font-size: 1.0625rem; line-height: 1.15; text-align: right; text-wrap: balance; }
+.group ul { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(.3rem, 1vh, .75rem) .8rem; }
+
+/* The stone itself is painted, wherever this lands. */
+.bed button {
+  display: block;
+  padding: clamp(.55rem, 1.35vh, .95rem) 1.35rem clamp(.6rem, 1.5vh, 1.05rem);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-ink);
+  border-radius: 999px;
+  transition: color .5s ease;
+}
+.bed li:nth-child(3n + 1) button { padding-inline: 1.7rem; margin-top: .45rem; }
+.bed li:nth-child(3n) button { padding-block: clamp(.7rem, 1.8vh, 1.3rem); }
+.bed li:nth-child(4n + 2) button { margin-bottom: .55rem; }
+:global(.painted) .bed button[data-wet='true'] { color: var(--color-paper); }
+.bed button[aria-pressed='true'] { color: var(--color-scarlet); }
+:global(.painted) .bed button[aria-pressed='true'] { color: var(--color-ink); }
+:global(.painted) .bed button[aria-pressed='true'][data-wet='true'] { color: var(--color-paper); }
+
+.under { align-self: center; min-height: 24rem; display: flex; flex-direction: column; justify-content: center; }
+.under h3 { font: 800 2.25rem/1 var(--font-display); letter-spacing: -.01em; }
+.under ul { margin-top: .8rem; display: grid; gap: .55rem; }
+.under a { display: block; line-height: 1.25; }
+.under b { display: flex; align-items: center; gap: .3rem; }
+.under a:hover b { color: var(--color-scarlet); }
+.under span { font: italic 500 1.0625rem/1.2 var(--font-display); color: var(--color-soft); }
+.under p { margin-top: .7rem; line-height: 1.4; }
+
+/* Too many stones for a small window to hold still, so there the creek runs past. */
+@media (max-width: 62rem) {
+  .creek { height: auto; }
+  .pin { position: relative; height: auto; display: block; padding-block: 16vh 30vh; overflow: visible; }
+  .head { display: block; }
+  .head p { margin-top: 1rem; }
+  .bed { margin-top: 3rem; gap: 2.2rem; }
+  .group { grid-template-columns: 1fr; gap: .6rem; }
+  .group h3 { text-align: left; }
+  .under { position: sticky; bottom: 0; min-height: 0; margin-top: 2.5rem; padding: 1rem 0 1.25rem; }
+  .under h3 { font-size: 1.6rem; }
+  .under ul { gap: .3rem 1.2rem; margin-top: .4rem; grid-template-columns: 1fr 1fr; font-size: 1rem; }
+  .under span { display: none; }
+}

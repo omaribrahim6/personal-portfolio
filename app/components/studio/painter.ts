@@ -24,7 +24,7 @@ export type Scene = {
   extra?(gl: GL): Program[]
 }
 
-type Hung = { scene: Scene; program?: Program; extra?: Program[]; images?: Record<string, WebGLTexture>; loading?: boolean; prepared: number }
+type Hung = { scene: Scene; program?: Program; extra?: Program[]; images?: Record<string, WebGLTexture>; loading?: boolean; prepared: number; soaked: number }
 
 const MAX_DPR = 1.5
 
@@ -57,7 +57,7 @@ export class Painter {
     if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('No WebGL 2')
     this.gl = gl
     this.parallel = gl.getExtension('KHR_parallel_shader_compile')
-    scenes.forEach(scene => this.hung.set(scene.id, { scene, prepared: -1 }))
+    scenes.forEach(scene => this.hung.set(scene.id, { scene, prepared: -1, soaked: 0 }))
     this.compose = new Program(gl, COMPOSE)
     this.water = new Program(gl, WATER)
     this.tiles()
@@ -162,7 +162,7 @@ export class Painter {
     gl.bindFramebuffer(gl.FRAMEBUFFER, into.fbo)
     gl.viewport(0, 0, into.w, into.h)
     const item = this.ready(local.id)
-    if (!item) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return false }
+    if (!item) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return 0 }
     const stage: Stage = { gl, w: t.w, h: t.h, dpr: this.dpr, el: local.el, images: item.images!, paper: this.paper.tex, noise: this.noise.tex, phone: t.w < 760 }
     if (item.prepared !== t.layout) { item.prepared = t.layout; item.scene.prepare?.(stage) }
     gl.bindFramebuffer(gl.FRAMEBUFFER, into.fbo)
@@ -176,7 +176,8 @@ export class Painter {
     item.scene.dress?.(item.program!, stage, local, t)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     item.scene.stamp?.(stage, local, t, frame)
-    return true
+    item.soaked = Math.min(1, item.soaked + t.dt * 1.6)
+    return item.soaked
   }
 
   /** Where the writing is, so the paint can go round it. */
@@ -236,7 +237,7 @@ export class Painter {
 
     if (!t.reduced) this.wash(t)
     const drawn = this.draw(this.a!, now, t)
-    if (next) this.draw(this.b!, next, t)
+    const coming = next ? this.draw(this.b!, next, t) : 0
 
     for (const layer of next ? [this.a!, this.b!] : [this.a!]) {
       gl.bindTexture(gl.TEXTURE_2D, layer.tex)
@@ -250,14 +251,14 @@ export class Painter {
     this.compose.use().tex('uPaper', 0, this.paper.tex).tex('uWash', 1, this.noise.tex)
       .tex('uA', 2, this.a!.tex).tex('uB', 3, this.b!.tex).tex('uWater', 4, pool.tex)
       .f('uRes', this.canvas.width, this.canvas.height).f('uDpr', this.dpr).f('uTime', t.time).f('uWaterPx', 1 / pool.w, 1 / pool.h)
-      .f('uMix', now.leave).f('uWet', t.wet).f('uFlow', t.reduced ? 0 : Math.max(-1, Math.min(1, t.velocity / 4)))
+      .f('uMix', now.leave).f('uSoaked', drawn, coming).f('uWet', t.wet).f('uFlow', t.reduced ? 0 : Math.max(-1, Math.min(1, t.velocity / 4)))
       .f('uSeed', (index * .37) % 1).i('uKind', next ? PASSAGES[this.hung.get(next.id)?.scene.passage ?? 'bloom'] : 0)
       .i('uDryN', words).list('uDry', this.rects, 4).list('uDryK', this.keeps, 4)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     if (drawn && this.onFirst) { this.onFirst(); this.onFirst = undefined }
     // Get the neighbours ready while there is time, one at a time and only once this one is up.
-    if (drawn) for (const step of [1, -1, 2]) {
+    if (drawn) for (const step of [1, -1, 2, -2, 3, -3, 4, 5, 6, 7, 8, 9, 10]) {
       const near = t.locals[index + step]
       if (near && !this.ready(near.id)) break
     }

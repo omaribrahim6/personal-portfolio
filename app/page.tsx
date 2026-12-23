@@ -1,3 +1,5 @@
+import Creek from './components/Creek'
+import Forest from './components/Forest'
 import Range from './components/Range'
 import Sheet from './components/Sheet'
 import Summit from './components/Summit'
@@ -10,6 +12,8 @@ export default function Home() {
         <Summit />
         <Range />
         <Works />
+        <Forest />
+        <Creek />
       </main>
     </Sheet>
   )
