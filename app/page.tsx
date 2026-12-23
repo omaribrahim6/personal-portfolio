@@ -1,25 +1,25 @@
-import Hero from './components/Hero'
-import Interests from './components/islands/Interests'
-import Shore from './components/Shore'
-import Story from './components/Story'
-import Toolkit from './components/Toolkit'
-import Wins from './components/Wins'
-import Works from './components/Works'
-import World from './components/World'
+import Contact from './chapters/Contact'
+import Home from './chapters/Home'
+import OffHours from './chapters/OffHours'
+import Shell from './chapters/Shell'
+import Story from './chapters/Story'
+import Toolkit from './chapters/Toolkit'
+import Wins from './chapters/Wins'
+import Work from './chapters/Work'
 
-// One night's walk, dusk to dawn: seven paintings under a single sky, and the portfolio written on the ground between them.
-export default function Home() {
+// The page is a wall and the portfolio is a marble run bolted to it. One ball, from his name to the last line.
+export default function Page() {
   return (
-    <World>
+    <Shell>
       <main>
-        <Hero />
+        <Home />
         <Story />
-        <Works />
+        <Work />
         <Wins />
         <Toolkit />
-        <Interests />
-        <Shore />
+        <OffHours />
+        <Contact />
       </main>
-    </World>
+    </Shell>
   )
 }

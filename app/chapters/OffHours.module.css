@@ -1,0 +1,16 @@
+.off { padding: clamp(7rem, 12vw, 11rem) var(--edge) 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; margin-top: clamp(9rem, 13.5vw, 13rem); }
+.row:first-of-type { margin-top: clamp(7rem, 11vw, 10rem); }
+.row[data-flip='true'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.row[data-flip='true'] .stand { order: 2; }
+.stand { height: clamp(34rem, 44vw, 42rem); }
+.copy h3 { font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 400; line-height: 1; letter-spacing: -.015em; }
+.copy > p { max-width: 30rem; margin-top: 1rem; font-size: 1.125rem; font-weight: 500; line-height: 1.45; text-wrap: pretty; }
+.copy .links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+.exit { height: clamp(12rem, 18vw, 17rem); }
+@media (max-width: 760px) {
+  .off { --edge: 1.25rem; }
+  .row, .row[data-flip='true'] { grid-template-columns: 1fr; gap: 5.25rem; }
+  .row[data-flip='true'] .stand { order: 0; }
+  .stand { height: 27rem; }
+}

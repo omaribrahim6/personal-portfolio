@@ -1,0 +1,21 @@
+/* Prints of one height, their widths following the photo, hung a little unevenly. */
+.prints { display: flex; flex-wrap: wrap; gap: 1.5rem 1.25rem; margin-top: 2.25rem; }
+.prints li { flex: var(--ratio) 1 calc(8.75rem * var(--ratio) + 1rem); max-width: calc(12rem * var(--ratio) + 1rem); }
+.prints li:nth-child(1) { rotate: -2.2deg; }
+.prints li:nth-child(2) { rotate: 1.4deg; translate: 0 .75rem; }
+.prints li:nth-child(3) { rotate: 2.4deg; }
+.prints li:nth-child(4) { rotate: -1.2deg; translate: 0 .5rem; }
+.prints button { display: block; width: 100%; padding: .5rem .5rem 1.6rem; background: #fffaf0; transition: scale .3s var(--ease); }
+.prints button:hover { scale: 1.03; }
+.prints img { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: cover; }
+.more { margin-top: 1.75rem; }
+
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; padding: 1rem; background: transparent; color: var(--color-ink); }
+.viewer[open] { display: grid; place-items: center; }
+.viewer::backdrop { background: rgba(28, 18, 19, .86); }
+.viewer figure { padding: .75rem .75rem 0; background: #fffaf0; }
+.viewer img { display: block; width: auto; max-width: calc(100vw - 3.5rem); max-height: calc(100svh - 8rem); object-fit: contain; }
+.viewer figcaption { display: flex; align-items: center; gap: .25rem; min-height: 3.75rem; font-weight: 600; }
+.viewer figcaption span { flex: 1; padding-right: 1rem; }
+.viewer figcaption button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+.viewer figcaption button:hover { background: #f1dfc2; }

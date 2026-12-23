@@ -1,27 +1,18 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Hanken_Grotesk, Michroma } from 'next/font/google'
+import { Dela_Gothic_One, Golos_Text } from 'next/font/google'
 import './globals.css'
 
-// A soft, slightly odd serif for the big words, in the spirit of a painted paperback cover.
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  axes: ['opsz', 'SOFT', 'WONK'],
-  variable: '--font-fraunces',
-  display: 'swap',
-})
-
-const hanken = Hanken_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-hanken',
-  display: 'swap',
-})
-
-// Wide, squared capitals for captions and coordinates.
-const michroma = Michroma({
+// Cut from the same outlines as the 3D letters (see scripts/make-glyphs.mjs).
+const dela = Dela_Gothic_One({
   weight: '400',
   subsets: ['latin'],
-  variable: '--font-michroma',
+  variable: '--font-dela',
+  display: 'swap',
+})
+
+const golos = Golos_Text({
+  subsets: ['latin'],
+  variable: '--font-golos',
   display: 'swap',
 })
 
@@ -71,8 +62,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#11123a',
-  colorScheme: 'dark',
+  themeColor: '#f4512c',
+  colorScheme: 'light',
 }
 
 export default function RootLayout({
@@ -81,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${hanken.variable} ${michroma.variable}`}>
+    <html lang="en" className={`${dela.variable} ${golos.variable}`}>
       <body>
         {children}
       </body>

@@ -1,0 +1,2 @@
+.skip { position: fixed; top: .75rem; left: .75rem; z-index: 90; padding: .6rem 1rem; border-radius: .5rem; background: var(--color-ink); color: var(--color-cream); font-weight: 600; transform: translateY(-200%); }
+.skip:focus { transform: none; }

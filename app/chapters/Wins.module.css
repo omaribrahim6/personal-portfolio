@@ -1,0 +1,22 @@
+.wins { padding: clamp(7rem, 12vw, 11rem) var(--edge) 0; color: var(--color-cream); }
+
+/* Two columns, half a step apart, with the gongs down the middle for the ball to fall between. */
+.list { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(8rem, 13vw, 12rem); }
+.win { display: grid; grid-template-columns: 1fr clamp(9rem, 15vw, 14rem); gap: clamp(1rem, 2.4vw, 2.5rem); min-height: clamp(20rem, 27vw, 25rem); align-items: start; }
+.win:nth-child(even) { grid-template-columns: clamp(9rem, 15vw, 14rem) 1fr; translate: 0 50%; }
+.win:nth-child(odd) .gong { order: 2; }
+.gong { aspect-ratio: 1; }
+.what { display: grid; gap: .5rem; justify-items: start; padding-top: .75rem; }
+.what h3 { font-family: var(--font-display); font-size: clamp(1.4rem, 2.15vw, 2rem); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+.event { font-weight: 600; color: #ffc56b; }
+.what p { text-wrap: pretty; }
+.exit { height: clamp(18rem, 28vw, 27rem); }
+
+@media (max-width: 760px) {
+  .wins { --edge: 1.25rem; }
+  .list { grid-template-columns: 1fr; margin-top: 8rem; }
+  .win, .win:nth-child(even) { grid-template-columns: 6.25rem 1fr; gap: 1.1rem; min-height: 15rem; translate: none; }
+  .win:nth-child(odd) { grid-template-columns: 1fr 6.25rem; }
+  .win + .win { margin-top: 3.5rem; }
+  .exit { height: 9rem; }
+}

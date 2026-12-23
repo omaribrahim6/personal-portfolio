@@ -1,18 +1,18 @@
 /* ------------------------------------------------------------------ the corner */
 
 .dock {
-  --size: clamp(118px, 13vw, 172px);
+  --size: clamp(96px, 11vw, 150px);
   position: fixed;
   right: 0;
   bottom: 0;
-  z-index: 72;
+  z-index: 50;
   width: var(--size);
   height: var(--size);
   transform-origin: 100% 100%;
   transition: transform .9s cubic-bezier(.3, 1.45, .45, 1), opacity .3s ease;
 }
 
-/* Not loaded yet, away on the beach, or making room: he is below the edge of the screen. */
+/* Not loaded yet, or making room: he is below the edge of the screen. */
 .dock[data-hidden='true'] {
   transform: translate(28%, 112%);
   transition: transform .45s cubic-bezier(.6, 0, .8, .4);
@@ -41,20 +41,16 @@
 .launcher:hover { transform: scale(1.04); }
 .launcher:focus-visible { outline-offset: -6px; }
 
-/* A low moon: coral at night, paler once the sky is. Rings like the ones around the real one. */
+/* A disc of paint set into the corner, with the same sun on it as everything else. */
 .moon {
   position: absolute;
   inset: 0;
   border-top-left-radius: 100%;
-  background:
-    repeating-radial-gradient(circle at 100% 100%, transparent 0 21px, rgba(255, 244, 224, .16) 21px 22px),
-    radial-gradient(circle at 100% 100%, #ffd2a6 0%, #f9986f 42%, #ee6d5f 72%, #d9485a 100%);
-  box-shadow: 0 0 0 1px rgba(255, 210, 170, .35), 0 0 46px rgba(246, 134, 106, .38);
-  transition: filter .8s ease;
+  background: radial-gradient(circle at 100% 100%, var(--color-marigold) 0 79%, var(--color-cream) 79.5%);
+  box-shadow: 0 -.5rem 1.75rem -.25rem rgba(28, 10, 10, .38);
 }
-.dock[data-dawn='true'] .moon { filter: saturate(.9) brightness(1.06); }
 
-/* He is taller than his moon, and his hand goes wide when he waves: the seat overhangs it on every side. */
+/* He is taller than his disc, and his hand goes wide when he waves: the seat overhangs it on every side. */
 .seat {
   position: absolute;
   right: -22%;
@@ -85,13 +81,13 @@
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--color-cream);
   color: var(--color-ink);
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  box-shadow: 0 24px 60px -20px rgba(28, 10, 10, .6);
   pointer-events: none;
   opacity: 0;
   transform: translateX(8px);
@@ -101,17 +97,16 @@
 .hint kbd {
   padding: 2px 5px;
   border-radius: 5px;
-  background: rgba(11, 12, 40, .12);
+  background: rgba(28, 18, 19, .12);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 10.5px;
 }
 
 .bubble {
   position: absolute;
-  right: 78%;
-  bottom: 74%;
-  width: max-content;
-  max-width: min(260px, 62vw);
+  right: 12px;
+  bottom: calc(100% + 16px);
+  width: 196px;
   padding: 12px 14px;
   border-radius: 18px 18px 4px 18px;
   background: var(--color-cream);
@@ -119,73 +114,26 @@
   font-size: 13px;
   line-height: 1.4;
   text-align: left;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  box-shadow: 0 24px 60px -20px rgba(28, 10, 10, .6);
   animation: bubble .55s cubic-bezier(.22, 1, .36, 1) both;
 }
 
-/* ------------------------------------------------------------------ the beach */
-
-.beach {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .5s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.beach[data-here='true'] { opacity: 1; pointer-events: auto; }
-.beach .seat { inset: 0; width: 100%; height: 100%; }
-
-/* The shadow he throws toward you, away from the sun. */
-.footing {
-  position: absolute;
-  left: 12%;
-  bottom: 3%;
-  width: 70%;
-  height: 8%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(20, 21, 74, .45), rgba(20, 21, 74, 0));
-  transform: translate(-14%, 30%) skewX(-40deg);
-}
-
-.invite {
-  position: absolute;
-  left: 78%;
-  top: 20%;
-  display: inline-flex;
-  align-items: center;
-  gap: .5em;
-  padding: .45rem .7rem;
-  border-radius: 999px 999px 999px 0;
-  background: #14154a;
-  color: var(--color-cream);
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(.4rem);
-  transition: opacity .3s ease, transform .4s cubic-bezier(.2, .8, .2, 1);
-}
-.beach:hover .invite, .beach:focus-visible .invite { opacity: 1; transform: none; }
-@media (hover: none) { .beach[data-here='true'] .invite { opacity: 1; transform: none; } }
-
 /* ------------------------------------------------------------------ the chat */
 
-/* Mamdani's chat panel: the same box, measurements and motion. Only the colours are this site's. */
+/* Mamdani's chat panel: the same box, measurements and motion, in this wall's paint. */
 .chat {
-  --panel: #10113a;
-  --panel-2: #181a4c;
-  --line: rgba(242, 236, 219, .1);
-  --line-2: rgba(242, 236, 219, .2);
-  --ink: var(--color-cream);
-  --ink-2: rgba(242, 236, 219, .76);
-  --ink-3: rgba(242, 236, 219, .52);
-  --black: var(--color-cream);
-  --on-black: var(--color-ink);
-  --accent: var(--color-coral);
-  --good: #5fd39a;
-  --bad: #ffb7a0;
+  --panel: var(--color-cream);
+  --panel-2: #f7e2c1;
+  --line: rgba(28, 18, 19, .12);
+  --line-2: rgba(28, 18, 19, .3);
+  --ink: var(--color-ink);
+  --ink-2: rgba(28, 18, 19, .82);
+  --ink-3: rgba(28, 18, 19, .66);
+  --black: var(--color-ink);
+  --on-black: var(--color-cream);
+  --accent: #c93312;
+  --good: #1f8a4c;
+  --bad: #a8200f;
   --ease: cubic-bezier(.22, 1, .36, 1);
 
   position: fixed;
@@ -200,12 +148,12 @@
   height: min(740px, calc(100dvh - 32px));
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 18px;
   background: var(--panel);
   color: var(--ink);
   font-size: 13.5px;
   line-height: 1.5;
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8);
+  box-shadow: 0 24px 60px -20px rgba(28, 10, 10, .6);
   /* It grows out of the corner he lives in, and goes back into it a little faster. */
   clip-path: circle(0% at 100% 100%);
   visibility: hidden;
@@ -238,7 +186,7 @@
 /* His name, and a green dot while there is a model behind him to answer. */
 .title { display: flex; flex: 1; align-items: center; gap: 9px; min-width: 0; padding-left: 2px; }
 .title b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
-.live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: live 2s infinite; }
+.live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
 
 .icon {
   display: inline-grid;
@@ -270,7 +218,7 @@
 }
 
 .hello { display: flex; flex-direction: column; gap: 16px; padding-top: 6px; }
-.big { font-size: 24px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+.big { font-family: var(--font-display); font-size: 22px; line-height: 1.2; }
 .big span { color: var(--ink-3); }
 
 .list { display: flex; flex-direction: column; gap: 8px; }
@@ -285,7 +233,7 @@
 }
 .list button:hover, .list button:focus-visible { border-color: var(--line-2); background: var(--panel); transform: translateX(3px); }
 
-.note { color: var(--ink-3); font-size: 11.5px; line-height: 1.45; }
+.note { color: var(--ink-3); font-size: 12.5px; line-height: 1.45; }
 .note a { border-bottom: 1px solid currentColor; }
 
 .msg { max-width: 100%; animation: msg .45s var(--ease) both; }
@@ -315,7 +263,7 @@
   gap: 6px;
   max-width: 100%;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--black);
   color: var(--on-black);
   font-size: 12px;
@@ -333,7 +281,7 @@
   height: 132px;
   margin-top: -20px;
   overflow: hidden;
-  background: radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  background: linear-gradient(transparent 30%, var(--color-marigold) 30%);
   pointer-events: none;
 }
 .behind {
@@ -357,7 +305,7 @@
   border: 1px solid var(--line-2);
   border-radius: 20px;
   background: var(--panel);
-  box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, .45);
+  box-shadow: 0 -10px 24px -14px rgba(28, 10, 10, .4);
   transition: border-color .2s var(--ease);
 }
 .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
@@ -398,11 +346,6 @@
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes msg { from { opacity: 0; transform: translateY(8px); } }
 @keyframes typing { 50% { opacity: .4; transform: translateY(-4px); } }
-@keyframes live {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); }
-  70% { box-shadow: 0 0 0 6px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
 
 /* On a phone it is a smaller card, not most of the screen. */
 @media (max-width: 640px) {
@@ -430,7 +373,6 @@
   /* 16px, or iOS zooms the whole page in when the box is tapped. */
   .composer textarea { padding: 7px 0; font-size: 16px; }
   .send { width: 36px; height: 36px; border-radius: 12px; }
-  .bubble { right: 70%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

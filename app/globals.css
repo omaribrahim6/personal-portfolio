@@ -1,33 +1,33 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Night */
-  --color-ink: #0b0c28;
-  --color-night: #11123a;
-  --color-indigo: #232080;
-  --color-ultra: #3b47bd;
-  --color-peri: #8e9cee;
-  --color-lilac: #d6d4f2;
-  /* Light */
-  --color-coral: #f6866a;
-  --color-ember: #d9485a;
-  --color-gold: #f6b455;
-  --color-cream: #f2ecdb;
+  /* The paint chart. Every chapter is one wall in one colour. */
+  --color-ink: #1c1213;
+  --color-tomato: #f4512c;
+  --color-pink: #f7a9c9;
+  --color-marigold: #f9b72e;
+  --color-leaf: #17694c;
+  --color-lilac: #b9a4f4;
+  --color-cobalt: #2740d6;
+  --color-plum: #4c0f2e;
+  --color-mint: #bfe6d3;
+  --color-sky: #86ccf4;
+  --color-cream: #fff1dc;
 
-  --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
-  --font-label: var(--font-michroma), var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-dela), 'Arial Black', system-ui, sans-serif;
+  --font-sans: var(--font-golos), system-ui, sans-serif;
 }
 
 @layer base {
   :root {
-    /* The one margin everything hangs from: the header, the name, every title and every column. */
-    --edge: max(clamp(1.25rem, 3.4vw, 3rem), calc((100vw - 84rem) / 2));
+    /* The one margin everything hangs from. The ball needs room to fall past the ends of things. */
+    --edge: max(clamp(1.25rem, 4.6vw, 4.25rem), calc((100vw - 88rem) / 2));
+    --ease: cubic-bezier(.2, .8, .2, 1);
   }
 
   html {
     overflow-x: clip;
-    background: var(--color-night);
+    background: var(--color-tomato);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -36,88 +36,55 @@
   body {
     min-height: 100svh;
     overflow-x: clip;
-    background: var(--color-night);
-    color: var(--color-cream);
+    background: var(--color-tomato);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Anchors land below the fixed header. */
-  [id] { scroll-margin-top: 5.5rem; }
+  [id] { scroll-margin-top: 6rem; }
+  section[id] { scroll-margin-top: 0; }
 
-  ::selection { background: var(--color-coral); color: var(--color-ink); }
+  ::selection { background: var(--color-ink); color: var(--color-cream); }
 
   :where(a, button, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 3px solid currentColor;
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
   button { cursor: pointer; }
   button:disabled { cursor: default; }
 
-  html { scrollbar-color: #3a3a8c var(--color-ink); }
+  html { scrollbar-color: var(--color-ink) var(--color-tomato); }
 }
 
 @layer components {
-  /* Small wide capitals: the captions under the paintings. */
-  .label {
-    font-family: var(--font-label);
-    font-size: .65rem;
-    line-height: 1.5;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-  }
-
   .measure { margin-inline: var(--edge); }
 
-  /* Text links: a rule that fills in from the left, and an arrow that leans the way it is going. */
+  /* Links painted on the wall: a thick rule that slides out from under the word and back in. */
   .go {
     display: inline-flex;
     align-items: center;
     gap: .4em;
-    padding-block: .3em;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-    transition: color .25s ease, background-size .35s ease;
+    padding-block: .2em .28em;
+    font-weight: 600;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+    transition: background-size .35s var(--ease);
   }
-  .go svg { flex: none; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
-  .go:hover, .go:focus-visible { color: var(--accent, var(--color-coral)); }
+  .go svg { flex: none; transition: transform .35s var(--ease); }
+  .go:hover, .go:focus-visible { background-size: 0 2px; background-position: 100% 100%; }
   .go:hover svg, .go:focus-visible svg { transform: translate(2px, -2px); }
   .go[data-down]:hover svg, .go[data-down]:focus-visible svg { transform: translateY(3px); }
-
-  /* Filters: plain words, the chosen one underlined with light. */
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem 1.6rem;
-  }
-  .filters button {
-    position: relative;
-    padding: .55rem 0;
-    color: inherit;
-    opacity: .58;
-    transition: opacity .25s ease, color .25s ease;
-  }
-  .filters button small { margin-left: .5em; font-size: 1em; opacity: .6; }
-  .filters button::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: .2rem;
-    height: 1px;
-    background: var(--accent, var(--color-coral));
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
-  }
-  .filters button:hover { opacity: 1; }
-  .filters button[aria-pressed='true'] { opacity: 1; color: var(--accent, var(--color-coral)); }
-  .filters button[aria-pressed='true']::after { transform: scaleX(1); }
 }
+
+/* Once the machine is up, its letters stand where these were. The text stays, for everyone who reads it another way. */
+[data-machine='on'] [data-m-word],
+[data-machine='on'] [data-m-word] *,
+[data-machine='on'] [data-m-word]::selection { color: transparent !important; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

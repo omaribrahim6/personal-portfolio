@@ -1,0 +1,48 @@
+.home {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: clamp(7.75rem, 16svh, 11rem) var(--edge) clamp(3.25rem, 6svh, 5rem);
+}
+
+/* Both lines run the full width: the widths of OMAR and IBRAHIM are 3.89 and 6.053 em. */
+.name {
+  --full: min(100vw - 2 * var(--edge), 122svh);
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--color-cream);
+  white-space: nowrap;
+}
+.name > span { display: block; height: .726em; line-height: .726em; }
+.name b { font-weight: 400; }
+.name > span:first-child { font-size: calc(var(--full) / 3.9); }
+.name > span:last-child { margin-top: calc(var(--full) * .062); font-size: calc(var(--full) / 6.07); }
+
+/* The rails run through here, down to the gate at the far end. */
+.run { position: relative; height: clamp(7.5rem, 16.5svh, 9.5rem); flex: none; }
+.run i { position: absolute; right: 9%; bottom: 50%; width: 2px; height: 2px; }
+
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1.5rem 3rem;
+  align-items: start;
+  max-width: 68rem;
+  margin-top: auto;
+}
+.lede { font-size: clamp(1.5rem, 2.25vw, 2.1rem); line-height: 1.18; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.more { display: grid; gap: 1rem; font-weight: 500; }
+.links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+
+@media (max-width: 760px) {
+  .home { --edge: 2.4rem; padding-top: 7.5rem; }
+  .name { --full: calc(100vw - 2 * var(--edge)); }
+  .name > span:last-child { height: auto; margin-top: calc(var(--full) * .15); font-size: calc(var(--full) / 3.39); }
+  .name b { display: block; height: .726em; line-height: .726em; }
+  .name b + b { margin-top: .52em; }
+  /* Three lines, so the ball ends up on the other side. */
+  .run { height: 7rem; margin-inline: -2.4rem; }
+  .run i { right: auto; left: 11%; }
+  .copy { grid-template-columns: 1fr; margin-inline: -1.15rem; }
+}

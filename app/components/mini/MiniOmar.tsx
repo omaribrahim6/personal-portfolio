@@ -1,23 +1,20 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { createPortal } from 'react-dom'
 import { ArrowUp, ArrowUpRight, RotateCcw, Square, X } from 'lucide-react'
 import { email } from '../../content'
 import { useMotionPreference } from '../useMotionPreference'
-import { world } from '../scroll'
 import type { Behavior, Framing, MiniStage } from './stage'
 import styles from './mini.module.css'
 
-// The small Omar. He leans out of a low moon in the corner of every chapter and watches the pointer;
-// at the shore, where the walk ends, he is standing on the beach instead, and for once facing you.
+// The small Omar. He leans out of a disc in the corner and watches the pointer.
 // Click him and the corner empties: a chat grows out of it, and he is standing behind the message box.
 // The chat is the one from Mamdani (its size, its layout and the way it opens), in this site's colours.
 // His answers come from /api/ask. Where WebGL or the model cannot be had, a picture of him stands in.
 
 type Place = { id: string; label: string }
 type Message = { id: number; from: 'you' | 'him'; text: string; places: Place[]; failed?: boolean; done: boolean }
-type Spot = 'dock' | 'shore' | 'chat'
+type Spot = 'dock' | 'chat'
 
 const SUGGESTIONS = [
   'What are you best at?',
@@ -26,7 +23,7 @@ const SUGGESTIONS = [
   'Are you open to internships?',
   'How did you build this site?',
 ]
-const FRAMINGS: Record<Spot, Framing> = { dock: 'bust', shore: 'full', chat: 'waist' }
+const FRAMINGS: Record<Spot, Framing> = { dock: 'bust', chat: 'waist' }
 const POSTER = '/models/omar-bust.webp'
 const OFFLINE = `My brain is not plugged in here. The real Omar answers at ${email}.`
 const LOST = 'I lost my train of thought. Try again?'
@@ -40,9 +37,8 @@ export default function MiniOmar({ away }: { away: boolean }) {
   const [ready, setReady] = useState(false)
   const [flat, setFlat] = useState(false)
   const [open, setOpen] = useState(false)
-  const [atShore, setAtShore] = useState(false)
   const [crowded, setCrowded] = useState(false)
-  const [dawn, setDawn] = useState(false)
+  const [reading, setReading] = useState(false)
   const [bubble, setBubble] = useState(false)
   const [hover, setHover] = useState(false)
   const [active, setActive] = useState(false)
@@ -50,26 +46,23 @@ export default function MiniOmar({ away }: { away: boolean }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [streaming, setStreaming] = useState(false)
-  const [stand, setStand] = useState<HTMLElement | null>(null)
 
   const stage = useRef<MiniStage | null>(null)
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const dockSeat = useRef<HTMLSpanElement>(null)
-  const shoreSeat = useRef<HTMLSpanElement>(null)
   const chatSeat = useRef<HTMLSpanElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
-  const beach = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const request = useRef<AbortController | null>(null)
 
-  // Behind the message box while the chat is open; otherwise on the beach if it is in view, or in the corner.
-  const spot: Spot = open ? 'chat' : ready && atShore ? 'shore' : 'dock'
+  // Behind the message box while the chat is open, or in the corner.
+  const spot: Spot = open ? 'chat' : 'dock'
   const present = ready || flat
   const behavior: Behavior = streaming ? 'talk' : busy ? 'think' : open && input ? 'listen' : 'watch'
 
-  // Load three.js and the model only once the page has settled, so the opening is not slowed by him.
+  // Load the model only once the ball has played the opening, so he does not slow it down.
   useEffect(() => {
     let cancelled = false
     const begin = async () => {
@@ -95,7 +88,7 @@ export default function MiniOmar({ away }: { away: boolean }) {
         if (!cancelled) setFlat(true)
       }
     }
-    const timer = window.setTimeout(begin, 2600)
+    const timer = window.setTimeout(begin, 6000)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
@@ -113,50 +106,43 @@ export default function MiniOmar({ away }: { away: boolean }) {
     return () => { cancelled = true }
   }, [present])
 
-  // Where he can stand on the shore, when the beach is in view, and when the corner is needed by the page.
+  // The tools and their receipts run right into his corner, so he leaves it to them.
   useEffect(() => {
-    const terrain = document.querySelector<HTMLElement>('[data-terrain="shore"]')
-    const toolkit = document.querySelector<HTMLElement>('#skills [data-ground]')
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the slot is rendered by the shore plate, outside this component
-    setStand(terrain?.querySelector<HTMLElement>('[data-stand]') ?? null)
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.target === terrain) setAtShore(entry.intersectionRatio > .45)
-        // On small screens the toolkit's receipt is pinned to the bottom edge; he keeps out of its way.
-        else setCrowded(entry.isIntersecting && window.innerWidth < 1000)
-      }
-    }, { threshold: [0, .45, .6] })
-    if (terrain) observer.observe(terrain)
-    if (toolkit) observer.observe(toolkit)
-    // His moon pales with the sky, once the walk is past the dunes. The page works out its chapter in a
-    // frame of its own, so this reads it one frame later.
-    let frame = 0
-    const onScroll = () => { frame ||= requestAnimationFrame(() => { frame = requestAnimationFrame(() => { frame = 0; setDawn(world.chapter > 1.5) }) }) }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(frame)
+    const toolkit = document.getElementById('skills')
+    if (!toolkit) return
+    const observer = new IntersectionObserver(([entry]) => setCrowded(entry.isIntersecting), { rootMargin: '-40% 0px' })
+    observer.observe(toolkit)
+    return () => observer.disconnect()
+  }, [])
+
+  // On a phone he steps out while the page is being read down, and comes back on the way up.
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const by = window.scrollY - last
+      if (Math.abs(by) < 12) return
+      last += by
+      setReading(window.innerWidth < 760 && by > 0 && window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 80)
     }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   // Move the one canvas to wherever he is, and reframe the camera for it.
   useEffect(() => {
     const el = canvas.current, made = stage.current
-    const seat = { dock: dockSeat, shore: shoreSeat, chat: chatSeat }[spot].current
+    const seat = { dock: dockSeat, chat: chatSeat }[spot].current
     if (!ready || !el || !made || !seat) return
     seat.appendChild(el)
     made.frame(FRAMINGS[spot])
     made.resize()
     const observer = new ResizeObserver(() => made.resize())
     observer.observe(seat)
-    document.querySelector<HTMLElement>('[data-terrain="shore"]')?.toggleAttribute('data-mini', true)
     return () => observer.disconnect()
-  }, [ready, spot, stand])
+  }, [ready, spot])
 
   useEffect(() => { stage.current?.act(behavior) }, [behavior, ready])
-  useEffect(() => { stage.current?.light(spot === 'shore' || (spot === 'dock' && dawn) ? 'dawn' : 'night') }, [dawn, spot, ready])
+  useEffect(() => { stage.current?.light('dawn') }, [ready])
 
   // He arrives with a wave, and once per visit says what he is for.
   useEffect(() => {
@@ -166,7 +152,7 @@ export default function MiniOmar({ away }: { away: boolean }) {
     try { seen = sessionStorage.getItem('mini-omar') === 'met' } catch { /* private window */ }
     if (seen) return () => window.clearTimeout(wave)
     const show = window.setTimeout(() => setBubble(true), 1500)
-    const hide = window.setTimeout(() => setBubble(false), 9000)
+    const hide = window.setTimeout(() => setBubble(false), 7500)
     try { sessionStorage.setItem('mini-omar', 'met') } catch { /* private window */ }
     return () => { window.clearTimeout(wave); window.clearTimeout(show); window.clearTimeout(hide) }
   }, [present])
@@ -206,11 +192,11 @@ export default function MiniOmar({ away }: { away: boolean }) {
     return () => { window.clearTimeout(focus); window.clearTimeout(greet) }
   }, [open])
 
-  // Closing hands focus back to wherever he went: the beach or the corner.
+  // Closing hands focus back to the corner.
   const close = useCallback(() => {
     setOpen(false)
-    ;(atShore && ready ? beach : launcher).current?.focus({ preventScroll: true })
-  }, [atShore, ready])
+    launcher.current?.focus({ preventScroll: true })
+  }, [])
 
   // Escape closes. Ctrl or Cmd + J toggles.
   useEffect(() => {
@@ -306,7 +292,7 @@ export default function MiniOmar({ away }: { away: boolean }) {
   const stop = () => request.current?.abort()
   const reset = () => { stop(); setMessages([]); field.current?.focus() }
 
-  const hidden = !present || (!open && (spot === 'shore' || crowded || away))
+  const hidden = !present || (!open && (crowded || reading || away))
   const still = (seat: string) => (
     // eslint-disable-next-line @next/next/no-img-element -- a small static stand-in, shown only when the canvas cannot be
     flat && <img className={seat} src={POSTER} alt="" />
@@ -314,8 +300,8 @@ export default function MiniOmar({ away }: { away: boolean }) {
 
   return (
     <>
-      <div className={styles.dock} data-open={open} data-hidden={hidden} data-dawn={dawn}>
-        {bubble && !hidden && !open && !hover && spot === 'dock' && (
+      <div className={styles.dock} data-open={open} data-hidden={hidden}>
+        {bubble && !hidden && !open && !hover && (
           <button type="button" className={styles.bubble} onClick={talk} tabIndex={-1}>I’m the small Omar. Ask me anything about my work.</button>
         )}
         {/* Outside the quarter circle, so nothing clips it. */}
@@ -328,16 +314,6 @@ export default function MiniOmar({ away }: { away: boolean }) {
           <span ref={dockSeat} className={styles.seat}>{still(styles.canvas)}</span>
         </button>
       </div>
-
-      {stand && createPortal(
-        <button ref={beach} type="button" className={styles.beach} data-here={spot === 'shore'} onClick={talk} tabIndex={spot === 'shore' ? 0 : -1}
-          aria-label="Ask Omar, a small AI version of him" aria-expanded={open} aria-controls="mini-omar-chat">
-          <span className={styles.footing} aria-hidden="true" />
-          <span ref={shoreSeat} className={styles.seat} />
-          <span className={`label ${styles.invite}`} aria-hidden="true">ask me <ArrowUpRight size={11} /></span>
-        </button>,
-        stand,
-      )}
 
       <div ref={panel} id="mini-omar-chat" className={styles.chat} data-open={open} role="dialog" aria-label="Ask Omar" aria-hidden={!open} inert={!open} tabIndex={-1}>
         <header className={styles.head}>

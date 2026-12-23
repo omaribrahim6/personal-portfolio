@@ -1,0 +1,22 @@
+.room { padding: clamp(7rem, 11vw, 10rem) var(--edge) clamp(6rem, 9vw, 9rem); }
+.room[data-tone='cream'] { color: var(--color-cream); }
+.head { margin-bottom: clamp(7rem, 12vw, 11rem); }
+
+.inner { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.room[data-side='left'] .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
+.room[data-side='left'] .rig { order: 2; }
+.rig { height: clamp(38rem, 52vw, 50rem); }
+
+.copy { display: grid; gap: 1.1rem; }
+.copy h3 { font-family: var(--font-display); font-size: clamp(2.4rem, 4.1vw, 3.9rem); font-weight: 400; line-height: 1; letter-spacing: -.015em; }
+.prize { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.prize span { display: block; font-weight: 500; font-size: 1.0625rem; }
+.tags { font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+
+@media (max-width: 760px) {
+  .room { --edge: 1.25rem; }
+  .inner, .room[data-side='left'] .inner { grid-template-columns: 1fr; }
+  .room[data-side='left'] .rig { order: 0; }
+  .rig { height: 30rem; }
+}

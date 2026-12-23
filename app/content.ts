@@ -17,7 +17,7 @@ export const chapters = [
   { id: 'about', label: 'Story' },
   { id: 'projects', label: 'Work' },
   { id: 'awards', label: 'Wins' },
-  { id: 'skills', label: 'Toolkit' },
+  { id: 'skills', label: 'Tools' },
   { id: 'interests', label: 'Off hours' },
   { id: 'contact', label: 'Contact' },
 ] as const
@@ -126,10 +126,6 @@ export const roles: Role[] = [
   },
 ]
 
-export const roleFilters: [Category | 'all', string][] = [
-  ['all', 'everything'], ['experience', 'experience'], ['volunteer', 'volunteer'], ['education', 'education'],
-]
-
 /* ----------------------------------------------------------------- the work */
 
 export type Project = {
@@ -200,8 +196,6 @@ export type Award = {
   project?: { label: string; href: string }
 }
 
-export const modes: Record<Mode, string> = { built: 'built it', broke: 'broke it', named: 'named' }
-
 export const awards: Award[] = [
   {
     result: 'Best App Upgrade', event: 'BYOB: Build Yourself on Base44', date: 'Nov 2026', mode: 'built',
@@ -260,10 +254,6 @@ export const awards: Award[] = [
   },
 ]
 
-export const awardFilters: [Mode | 'all', string][] = [
-  ['all', 'everything'], ['built', 'built it'], ['broke', 'broke it'], ['named', 'named'],
-]
-
 /** Every hackathon and CTF on the list, and how many of them ended in a win or a placing (all of them). */
 export const competitions = awards.filter(award => award.mode !== 'named')
 
@@ -287,13 +277,13 @@ export type Interest = {
   /** Set large, above the words. */
   figure?: string
   body: string
-  /** Where one island holds several things, he changes into each in turn. */
+  /** Where one interest holds several things, each gets its own shelf. */
   outfits?: { id: 'hike' | 'ski' | 'paddle'; label: string }[]
   links?: { label: string; href: string }[]
   photos: Photo[]
 }
 
-// Photos live in public/interests/<island>/, put there by scripts/photos.mjs. A handful per island at most.
+// Photos live in public/interests/<interest>/, put there by scripts/photos.mjs. A handful each at most.
 export const interests: Interest[] = [
   {
     id: 'outdoors',

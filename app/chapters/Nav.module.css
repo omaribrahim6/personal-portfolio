@@ -1,0 +1,43 @@
+/* Hung from the top edge, on the right, where the ball never goes. */
+.sign {
+  position: fixed;
+  top: 0;
+  right: var(--edge);
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  height: 3.25rem;
+  padding-inline: .5rem;
+  border-radius: 0 0 .75rem .75rem;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-size: .9375rem;
+  font-weight: 500;
+  box-shadow: .75rem .9rem 1.1rem -.2rem rgba(28, 10, 10, .42);
+}
+.bar { position: relative; }
+.bar nav { display: flex; height: 100%; }
+.bar a, .resume { display: flex; align-items: center; gap: .25rem; padding: 0 .8rem .65rem; white-space: nowrap; opacity: .72; transition: opacity .2s ease; }
+.bar a:hover, .bar a[aria-current], .resume:hover { opacity: 1; }
+.sign :is(a, button):focus-visible { outline-offset: -5px; border-radius: .6rem; opacity: 1; }
+.bar::after { content: ''; position: absolute; left: .8rem; right: .8rem; bottom: .5625rem; height: 2px; border-radius: 1px; background: rgba(255, 241, 220, .28); }
+
+/* The same ball, running along a rail of its own. */
+.ball { position: absolute; left: -.3125rem; bottom: .6875rem; z-index: 1; width: .625rem; height: .625rem; border-radius: 50%; background: radial-gradient(circle at 68% 50%, var(--color-ink) 1.5px, var(--color-marigold) 2px); will-change: transform; }
+
+.sound, .toggle { display: grid; place-items: center; min-width: 2.75rem; padding-bottom: .35rem; border-radius: .6rem; opacity: .85; }
+.sound:hover, .sound[aria-pressed='true'], .toggle:hover { opacity: 1; }
+.toggle { display: none; padding-inline: .85rem; font-weight: 600; opacity: 1; }
+
+.index { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 5.5rem 1.5rem 2rem; background: var(--color-marigold); overflow-y: auto; }
+.index[hidden] { display: none; }
+.index nav { display: grid; justify-items: start; gap: .35rem; }
+.index nav a { font-family: var(--font-display); font-size: clamp(2.2rem, 11.5vw, 3.6rem); line-height: 1.12; }
+.index nav a[aria-current] { color: #b3230c; }
+.index p { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+
+@media (max-width: 860px) {
+  .sign { right: 1rem; padding-inline: .25rem; }
+  .bar, .resume { display: none; }
+  .toggle { display: grid; }
+}
