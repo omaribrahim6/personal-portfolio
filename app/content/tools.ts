@@ -19,9 +19,9 @@ export const tools: ContentTool[] = [
   {
     slug: 'ostack',
     name: 'ostack',
-    summary: 'Have a cheap AI try to break your code before you merge it.',
-    description: 'A small, cheap take on pstack by Lauren Tan. Your good model writes the code, then a $10 a month model tries to break it, and it has to run the code to prove every bug it reports. I put six of my T3 Code bugs back to test it. The cheap model caught four for 18 cents, and Opus 5.5 caught three for $2.15.',
-    prompt: 'Set up ostack from https://github.com/omaribrahim6/ostack for this coding agent. Read the README and skills/ostack/SKILL.md first, then install it with npx skills add omaribrahim6/ostack. Check whether I am in T3 Code or have the opencode command, and whether I can use DeepSeek V4.1 Flash. If I cannot, show me which cheap models I already have and help me put one in ~/.config/ostack/models.md. Ask before buying anything or replacing an existing skill. Then show me how to review a branch with it.',
+    summary: 'Have a smaller AI model try to break your code before you merge it.',
+    description: 'A small, cheap take on pstack by Lauren Tan. Your best model writes the code, and a smaller one you already have does the repetitive part: trying to break it, over and over. It has to run the code to prove every bug it reports. I tested the idea on six of my own T3 Code bugs. A small model, DeepSeek V4.1 Flash, caught four for 18 cents, and Opus 5.5 caught three for $2.15.',
+    prompt: 'Set up ostack from https://github.com/omaribrahim6/ostack for this coding agent. Read the README and skills/ostack/SKILL.md first, then install it with npx skills add omaribrahim6/ostack. Show me which smaller models I already have, recommend one for the repetitive reviews, and help me put my choice in ~/.config/ostack/models.md. Ask before buying anything or replacing an existing skill. Then show me how to review a branch with it.',
   },
   {
     slug: 'workflow-lab',
