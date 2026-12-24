@@ -17,6 +17,13 @@ export const tools: ContentTool[] = [
     prompt: 'Help me set up Hayzen from https://github.com/omaribrahim6/hayzen on this computer, or add my university to it. Ask me which one I want and which school I go to. To set it up, read the README and help me install the latest release for my OS. To add my school, read CONTRIBUTING-UNIVERSITIES.md and check the open issues first. Then fork the repo, add my school to packages/core/src/universities.ts, run pnpm check and help me open a pull request. I will sign in to my school account myself. Never commit my student data, cookies or passwords.',
   },
   {
+    slug: 'ostack',
+    name: 'ostack',
+    summary: 'Have a cheap AI try to break your code before you merge it.',
+    description: 'A small, cheap take on pstack by Lauren Tan. Your good model writes the code, then a $10 a month model tries to break it, and it has to run the code to prove every bug it reports. I put six of my T3 Code bugs back to test it. The cheap model caught four for 18 cents, and Opus 5.5 caught three for $2.15.',
+    prompt: 'Set up ostack from https://github.com/omaribrahim6/ostack for this coding agent. Read the README and skills/ostack/SKILL.md first, then install it with npx skills add omaribrahim6/ostack. Check whether I am in T3 Code or have the opencode command, and whether I can use DeepSeek V4.1 Flash. If I cannot, show me which cheap models I already have and help me put one in ~/.config/ostack/models.md. Ask before buying anything or replacing an existing skill. Then show me how to review a branch with it.',
+  },
+  {
     slug: 'workflow-lab',
     name: 'AI Workflow Lab',
     summary: 'Turn a saved tech video into a skill your coding agent can use.',

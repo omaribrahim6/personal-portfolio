@@ -1,5 +1,5 @@
 ﻿import Link from 'next/link'
-import { ArrowRight, Clapperboard, FlaskConical } from 'lucide-react'
+import { ArrowRight, Clapperboard, FlaskConical, Layers } from 'lucide-react'
 import { tools } from './tools'
 
 function HayzenIcon() {
@@ -16,6 +16,7 @@ function HayzenIcon() {
 
 function ToolIcon({ slug }: { slug: string }) {
   if (slug === 'hayzen') return <HayzenIcon />
+  if (slug === 'ostack') return <Layers className="shrink-0 text-peri" size={32} />
   if (slug === 'workflow-lab') return <FlaskConical className="shrink-0 text-gold" size={32} />
   return <Clapperboard className="shrink-0 text-coral" size={32} />
 }
