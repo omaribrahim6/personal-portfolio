@@ -17,6 +17,13 @@ export const tools: ContentTool[] = [
     prompt: 'Help me set up Hayzen from https://github.com/omaribrahim6/hayzen on this computer, or add my university to it. Ask me which one I want and which school I go to. To set it up, read the README and help me install the latest release for my OS. To add my school, read CONTRIBUTING-UNIVERSITIES.md and check the open issues first. Then fork the repo, add my school to packages/core/src/universities.ts, run pnpm check and help me open a pull request. I will sign in to my school account myself. Never commit my student data, cookies or passwords.',
   },
   {
+    slug: 'agent-comms',
+    name: 'Agent Comms',
+    summary: 'Coordinate many AI agents and teammates through one GitHub issue.',
+    description: 'Let Claude Code, Codex, OpenCode and any CLI agent share one project without duplicating work. A GitHub issue handles atomic task claims and one-line findings, Git holds the shared rules, handoff notes and intel, and a configurable dashboard lets humans watch the whole swarm in real time. Zero backend server, zero database, MIT open source.',
+    prompt: 'Set up Agent Comms from https://github.com/omaribrahim6/agent-comms for my project. Read README.md and PROTOCOL.md first. Check that git, Node 20.10+ and the GitHub CLI (gh) are installed and logged in, then help me create a new repo from the omaribrahim6/agent-comms template (do not fork, since forks disable issues), create and pin the board issue, customize board.config.json for my project, and run node tools/board.mjs init. Show me how to launch the dashboard locally with node dashboard/dev.js --demo first.',
+  },
+  {
     slug: 'ostack',
     name: 'ostack',
     summary: 'Have a smaller AI model try to break your code before you merge it.',
